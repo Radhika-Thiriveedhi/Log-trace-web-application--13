@@ -71,6 +71,8 @@ def create_app(config_class: Type[Config] | Config = Config) -> Flask:
             if not expected or not submitted or not secrets.compare_digest(
                 expected, submitted
             ):
+                if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+                    return {"ok": False, "error": "Invalid or missing CSRF token."}, 403
                 abort(403)
 
     @app.after_request
@@ -80,6 +82,10 @@ def create_app(config_class: Type[Config] | Config = Config) -> Flask:
         response.headers.setdefault(
             "Referrer-Policy", "strict-origin-when-cross-origin"
         )
+        response.headers.setdefault(
+            "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
+        )
+        response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
         return response
 
     @app.errorhandler(404)
