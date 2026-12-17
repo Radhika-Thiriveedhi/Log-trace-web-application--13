@@ -30,3 +30,9 @@ def test_format_display_timestamp_handles_invalid_and_none():
     assert format_display_timestamp(None) == '—'
     assert format_display_timestamp('not-a-date') == 'not-a-date'
     assert format_display_timestamp('2026-12-17T08:00:00Z') == '2026-12-17 08:00:00'
+
+def test_delete_managed_file_ignores_missing_cleanly(tmp_path):
+    from utils.file_handler import delete_managed_file
+
+    assert delete_managed_file(tmp_path, None) is False
+    assert delete_managed_file(tmp_path, 'missing.log') is False
