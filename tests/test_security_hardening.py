@@ -65,3 +65,6 @@ def test_config_auditor_flags_disabled_csrf_and_httponly():
 def test_is_safe_redirect_url_blocks_relative_no_slash():
     assert is_safe_redirect_url('dashboard') is False
     assert is_safe_redirect_url('/reports?id=1') is True
+
+def test_csv_cell_prefixes_cr_character():
+    assert sanitize_csv_cell('\reval') == "'\reval"
