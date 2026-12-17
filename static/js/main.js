@@ -27,7 +27,9 @@
       const msg = form.getAttribute("data-confirm") || "Are you sure?";
       if (!window.confirm(msg)) {
         event.preventDefault();
+        return;
       }
+      form.dataset.confirmed = "1";
     });
   });
 
