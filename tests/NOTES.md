@@ -9,3 +9,4 @@
 - Verified `test/upload-sample-checkout-outage` in `tests/test_upload.py`.
 - Verified `test/upload-json-error-on-empty-xhr` in `tests/test_upload.py`.
 - Verified `test/compare-identical-ids-warning` in `tests/test_templates_render.py`.
+- Verified `test/compare-two-distinct-analyses` in `tests/test_templates_render.py`.

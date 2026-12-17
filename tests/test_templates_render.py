@@ -36,3 +36,11 @@ def test_compare_same_analysis_id_shows_warning(client):
     aid = _upload_sample(client)
     res = client.get(f'/compare?baseline={aid}&target={aid}')
     assert res.status_code == 200 and b'different analyses' in res.data
+
+def test_compare_two_distinct_analyses_renders_diff(client):
+    from tests.test_api_endpoints import _upload_sample
+
+    a1 = _upload_sample(client)
+    a2 = _upload_sample(client)
+    res = client.get(f'/compare?baseline={a1}&target={a2}')
+    assert res.status_code == 200
