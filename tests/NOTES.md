@@ -18,3 +18,4 @@
 - Verified `test/analysis-api-summary-counts` in `tests/test_api_endpoints.py`.
 - Verified `test/analysis-timeline-filter-critical` in `tests/test_api_endpoints.py`.
 - Verified `test/errors-view-level-filter` in `tests/test_templates_render.py`.
+- Verified `test/timeline-view-level-filter` in `tests/test_templates_render.py`.
