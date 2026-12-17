@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from flask import Blueprint, current_app, jsonify, render_template, request
 
+from analyzer.error_detector import compute_severity_rates, is_elevated_failure_rate
 from analyzer.event_grouper import has_dominant_error_cluster, summarize_error_clusters
 from models.analysis_model import get_analysis_or_404 as _require_analysis, query_log_entries
 
@@ -173,3 +174,14 @@ def api_cluster_metrics(analysis_id: int):
     payload["dominant_cluster"] = has_dominant_error_cluster(groups)
     payload["severity"] = analysis.get("incident_severity")
     return jsonify(payload)
+
+
+
+@analysis_bp.route("/api/analysis/<int:analysis_id>/severity-rates")
+def api_severity_rates(analysis_id: int):
+    """Return error/critical/warning percentage rates over JSON."""
+    analysis = _require_analysis(analysis_id)
+    rates = compute_severity_rates(analysis)
+    rates["analysis_id"] = analysis_id
+    rates["elevated_failure"] = is_elevated_failure_rate(analysis)
+    return jsonify(rates)
