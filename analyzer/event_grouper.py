@@ -108,3 +108,15 @@ def group_events(
         reverse=True,
     )
     return groups
+
+
+
+def summarize_error_clusters(groups: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize total fault clusters, repeated clusters, and error concentration."""
+    repeated = sum(1 for g in groups if g.get("is_repeated"))
+    total_events = sum(int(g.get("count", 0)) for g in groups)
+    return {
+        "cluster_count": len(groups),
+        "repeated_clusters": repeated,
+        "total_clustered_events": total_events,
+    }
