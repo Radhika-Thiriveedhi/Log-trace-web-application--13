@@ -35,3 +35,4 @@
 - Verified `test/helpers-clamp-lower-bound` in `tests/test_helpers_extended.py`.
 - Verified `test/helpers-truncate-long-line` in `tests/test_helpers_extended.py`.
 - Verified `test/helpers-safe-percentage-cap` in `tests/test_helpers_extended.py`.
+- Verified `test/upload-whitespace-only-rejected` in `tests/test_upload.py`.
