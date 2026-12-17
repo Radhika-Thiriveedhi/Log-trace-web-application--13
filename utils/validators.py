@@ -135,3 +135,13 @@ def is_safe_redirect_url(target: str | None) -> bool:
         return False
     parsed = urlsplit(cleaned)
     return parsed.scheme == "" and parsed.netloc == ""
+
+
+
+def validate_page_bounds(raw_page, default: int = 1, max_page: int = 10_000) -> int:
+    """Parse 1-indexed pagination page bounds cleanly without raising."""
+    try:
+        num = int(raw_page)
+    except (TypeError, ValueError):
+        return default
+    return max(1, min(max_page, num))
