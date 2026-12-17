@@ -370,3 +370,9 @@ def identify_root_cause_clues(
         reverse=True,
     )
     return clues
+
+
+
+def count_critical_and_error(groups: list[dict[str, Any]]) -> int:
+    """Count total occurrences across CRITICAL and ERROR clusters."""
+    return sum(int(g.get("count", 0)) for g in groups if g.get("level") in ("CRITICAL", "ERROR"))
