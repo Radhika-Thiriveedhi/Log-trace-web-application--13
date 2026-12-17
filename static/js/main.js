@@ -5,10 +5,11 @@
 (function () {
   "use strict";
 
-  function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text == null ? "" : String(text);
-    return div.innerHTML;
+  function createTextEl(tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    el.textContent = text == null ? "" : String(text);
+    return el;
   }
 
   // Auto-fade transient success notices
