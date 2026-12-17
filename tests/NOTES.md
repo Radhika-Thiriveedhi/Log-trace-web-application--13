@@ -45,3 +45,4 @@
 - Verified `test/error-detector-json-log-level` in `tests/test_error_detector.py`.
 - Verified `test/parser-json-line-structured` in `tests/test_log_parser.py`.
 - Verified `test/model-analysis-delete-missing-none` in `tests/test_api_endpoints.py`.
+- Verified `test/dashboard-summary-empty-clean` in `tests/test_phase2_apis.py`.
