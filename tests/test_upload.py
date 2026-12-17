@@ -147,3 +147,7 @@ def test_unknown_sample_log_name_redirects_cleanly(client):
 def test_builtin_sample_checkout_outage_analyzes(client):
     res = client.post('/upload', data={'sample_name': 'checkout-outage.log'}, follow_redirects=True)
     assert res.status_code == 200 and b'checkout-outage.log' in res.data
+
+def test_empty_xhr_upload_returns_400_json(client):
+    res = client.post('/upload', data={'logfile': (io.BytesIO(b''), 'empty.log')}, headers={'X-Requested-With': 'XMLHttpRequest'})
+    assert res.status_code == 400 and res.get_json()['ok'] is False
