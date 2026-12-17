@@ -161,3 +161,28 @@ def api_dashboard_summary():
             "recent_count": len(metrics.get("recent_analyses", [])),
         }
     )
+
+
+
+@main_bp.route("/api/history")
+def api_history_filter():
+    """Filter analyzed incident logs over JSON by search keyword and severity."""
+    search = request.args.get("q", "").strip() or None
+    severity = request.args.get("severity", "ALL").strip().upper()
+    total = count_analyses(search=search, severity=severity)
+    rows = list_analyses(search=search, severity=severity, limit=50, offset=0)
+    return jsonify(
+        {
+            "total": total,
+            "items": [
+                {
+                    "id": item["id"],
+                    "filename": item["original_filename"],
+                    "severity": item["incident_severity"],
+                    "error_count": item["error_count"],
+                    "critical_count": item["critical_count"],
+                }
+                for item in rows
+            ],
+        }
+    )
