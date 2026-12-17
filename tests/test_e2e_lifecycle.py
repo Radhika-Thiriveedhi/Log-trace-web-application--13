@@ -22,3 +22,10 @@ def test_e2e_mixed_sample_analysis_compare_and_delete(client):
     del_res = client.post(f"/history/{aid}/delete", follow_redirects=True)
     assert del_res.status_code == 200
     assert client.get(f"/analysis/{aid}").status_code == 404
+
+def test_e2e_upload_respects_custom_time_gap_threshold(client):
+    import io
+
+    payload = b'2026-12-17 10:00:00 INFO boot\n2026-12-17 10:00:25 ERROR fail\n'
+    res = client.post('/upload', data={'time_gap_threshold': '10', 'logfile': (io.BytesIO(payload), 'gap.log')}, headers={'X-Requested-With': 'XMLHttpRequest'})
+    assert res.status_code == 200 and res.get_json()['ok'] is True
