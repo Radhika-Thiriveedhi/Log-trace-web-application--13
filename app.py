@@ -71,6 +71,8 @@ def create_app(config_class: Type[Config] | Config = Config) -> Flask:
             if not expected or not submitted or not secrets.compare_digest(
                 expected, submitted
             ):
+                if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+                    return {"ok": False, "error": "Invalid or missing CSRF token."}, 403
                 abort(403)
 
     @app.after_request
