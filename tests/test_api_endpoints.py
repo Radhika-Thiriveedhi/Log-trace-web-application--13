@@ -54,3 +54,8 @@ def test_csv_groups_export_streams_cluster_rows(client):
     aid = _upload_sample(client)
     res = client.get(f'/reports/{aid}/csv?type=groups')
     assert res.status_code == 200 and b'Normalized Signature' in res.data
+
+def test_serve_chart_streams_valid_png_signature(client):
+    aid = _upload_sample(client)
+    res = client.get(f'/reports/{aid}/chart')
+    assert res.status_code == 200 and res.data.startswith(b'\x89PNG')
