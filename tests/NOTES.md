@@ -20,3 +20,4 @@
 - Verified `test/errors-view-level-filter` in `tests/test_templates_render.py`.
 - Verified `test/timeline-view-level-filter` in `tests/test_templates_render.py`.
 - Verified `test/error-404-renders-custom-page` in `tests/test_templates_render.py`.
+- Verified `test/helpers-display-timestamp-fallback` in `tests/test_helpers_extended.py`.
