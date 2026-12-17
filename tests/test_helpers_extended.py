@@ -50,3 +50,7 @@ def test_clamp_int_handles_lower_bound_and_none():
 def test_truncate_text_ellipsis_on_overflow():
     out = truncate_text('A' * 30, max_len=10)
     assert out.endswith('…') and len(out) <= 10
+
+def test_safe_percentage_caps_above_100():
+    assert safe_percentage(250, 100) == 100.0
+    assert safe_percentage(-5, 100) == 0.0
