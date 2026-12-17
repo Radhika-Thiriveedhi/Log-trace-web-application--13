@@ -20,3 +20,13 @@ def _upload_sample(client):
     )
     assert res.status_code == 200
     return res.get_json()["analysis_id"]
+
+
+def test_health_dashboard_history_and_samples_apis(client):
+    assert client.get("/health").get_json()["status"] == "ok"
+    assert client.get("/api/samples").get_json()["count"] >= 3
+    aid = _upload_sample(client)
+    assert client.get("/api/dashboard/summary").get_json()["total_analyses"] >= 1
+    assert client.get("/api/history?severity=CRITICAL").get_json()["total"] >= 1
+    assert client.get(f"/api/analysis/{aid}/timeline").get_json()["count"] >= 1
+    assert client.get(f"/api/analysis/{aid}/clusters").get_json()["cluster_count"] >= 1
