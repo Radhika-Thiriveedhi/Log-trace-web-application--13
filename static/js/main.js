@@ -81,34 +81,42 @@
     if (!tbody) return;
     const rows = data.entries || [];
 
+    tbody.replaceChildren();
     if (!rows.length) {
-      tbody.innerHTML =
-        '<tr><td colspan="5" class="text-center py-4 text-muted">No log lines match the active filter.</td></tr>';
+      const emptyTr = document.createElement("tr");
+      const emptyTd = createTextEl("td", "text-center py-4 text-muted", "No log lines match the active filter.");
+      emptyTd.colSpan = 5;
+      emptyTr.appendChild(emptyTd);
+      tbody.appendChild(emptyTr);
     } else {
-      tbody.innerHTML = rows
-        .map((entry) => {
-          const rowCls = entry.is_multiline_continuation
-            ? "lt-log-row-cont"
-            : entry.is_recognized
-            ? ""
-            : "lt-log-row-unrec";
-          const tsLabel = entry.timestamp_iso || entry.timestamp_raw || "—";
-          const compBadge = entry.component
-            ? `<span class="text-muted">[${escapeHtml(entry.component)}]</span> `
-            : "";
-          const unrecBadge = !entry.is_recognized
-            ? '<span class="sev-badge sev-UNKNOWN ms-1">UNRECOGNIZED</span>'
-            : "";
-          return `
-            <tr class="${rowCls}">
-              <td class="lt-line-num">${entry.line_number}</td>
-              <td class="text-nowrap">${escapeHtml(tsLabel)}</td>
-              <td><span class="sev-badge sev-${escapeHtml(entry.level)}">${escapeHtml(entry.level)}</span>${unrecBadge}</td>
-              <td>${compBadge}${escapeHtml(entry.message)}</td>
-            </tr>
-          `;
-        })
-        .join("");
+      const frag = document.createDocumentFragment();
+      rows.forEach((entry) => {
+        const tr = document.createElement("tr");
+        tr.className = entry.is_multiline_continuation
+          ? "lt-log-row-cont"
+          : entry.is_recognized
+          ? ""
+          : "lt-log-row-unrec";
+
+        tr.appendChild(createTextEl("td", "lt-line-num", entry.line_number));
+        tr.appendChild(createTextEl("td", "text-nowrap", entry.timestamp_iso || entry.timestamp_raw || "—"));
+
+        const lvlTd = document.createElement("td");
+        lvlTd.appendChild(createTextEl("span", `sev-badge sev-${entry.level}`, entry.level));
+        if (!entry.is_recognized) {
+          lvlTd.appendChild(createTextEl("span", "sev-badge sev-UNKNOWN ms-1", "UNRECOGNIZED"));
+        }
+        tr.appendChild(lvlTd);
+
+        const msgTd = document.createElement("td");
+        if (entry.component) {
+          msgTd.appendChild(createTextEl("span", "text-muted", `[${entry.component}] `));
+        }
+        msgTd.appendChild(document.createTextNode(entry.message == null ? "" : String(entry.message)));
+        tr.appendChild(msgTd);
+        frag.appendChild(tr);
+      });
+      tbody.appendChild(frag);
     }
 
     if (statusEl) {
@@ -116,21 +124,23 @@
     }
 
     if (pagerEl) {
-      const prevDisabled = data.page <= 1 ? "disabled" : "";
-      const nextDisabled = data.page >= data.total_pages ? "disabled" : "";
-      pagerEl.innerHTML = `
-        <button type="button" class="btn btn-lt-outline btn-sm" data-page="${data.page - 1}" ${prevDisabled}>Previous</button>
-        <span class="small text-muted px-2">Page ${data.page} / ${data.total_pages}</span>
-        <button type="button" class="btn btn-lt-outline btn-sm" data-page="${data.page + 1}" ${nextDisabled}>Next</button>
-      `;
-      pagerEl.querySelectorAll("button[data-page]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = parseInt(btn.dataset.page, 10);
-          if (target >= 1 && target <= data.total_pages) {
-            fetchLogs(target);
+      pagerEl.replaceChildren();
+      const mkBtn = (label, targetPage, disabled) => {
+        const b = createTextEl("button", "btn btn-lt-outline btn-sm", label);
+        b.type = "button";
+        b.disabled = disabled;
+        b.addEventListener("click", () => {
+          if (!disabled && targetPage >= 1 && targetPage <= data.total_pages) {
+            fetchLogs(targetPage);
           }
         });
-      });
+        return b;
+      };
+      pagerEl.append(
+        mkBtn("Previous", data.page - 1, data.page <= 1),
+        createTextEl("span", "small text-muted px-2", `Page ${data.page} / ${data.total_pages}`),
+        mkBtn("Next", data.page + 1, data.page >= data.total_pages)
+      );
     }
   }
 
