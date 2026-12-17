@@ -112,3 +112,8 @@ def test_split_and_sort_separates_untimestamped():
 
 def test_detect_time_gaps_empty_on_single_entry():
     assert detect_time_gaps([]) == []
+
+def test_count_high_severity_anomalies_filters_medium():
+    from analyzer.anomaly_detector import count_high_severity_anomalies
+
+    assert count_high_severity_anomalies([{'severity': 'HIGH'}, {'severity': 'MEDIUM'}, {'severity': 'high'}]) == 2
