@@ -1,0 +1,21 @@
+2026-12-17 08:00:01,104 INFO [api.server] Worker pool initialized with 16 workers on port 8080
+2026-12-17 08:00:04,210 INFO [auth.service] JWT key cache warmed successfully
+2026-12-17 08:00:12,445 DEBUG [db.pool] Active connections=4 idle=12 max=20
+2026-12-17 08:01:05,890 INFO [checkout.api] Order ord-882114 authorized in 42ms
+2026-12-17 08:01:44,120 WARNING [db.pool] Query latency exceeded 1500ms on table orders (duration=1640ms)
+2026-12-17 08:01:55,332 WARNING [db.pool] Pool near capacity: active=18/20 waiting=4
+2026-12-17 08:02:10,004 ERROR [db.pool] Timeout waiting for connection from pool after 5000ms (request_id=9f8c7a6b-1122-44aa-9988-112233445566)
+2026-12-17 08:02:11,115 ERROR [db.pool] Timeout waiting for connection from pool after 5000ms (request_id=2a1b3c4d-5566-47aa-8899-aabbccddeeff)
+2026-12-17 08:02:12,201 ERROR [db.pool] Timeout waiting for connection from pool after 5000ms (request_id=7e8f9a0b-3344-41cc-9900-112233447788)
+2026-12-17 08:02:13,490 ERROR [db.pool] Timeout waiting for connection from pool after 5000ms (request_id=4d5e6f7a-9988-42bb-7766-554433221100)
+2026-12-17 08:02:14,502 ERROR [db.pool] Timeout waiting for connection from pool after 5000ms (request_id=1c2d3e4f-7788-49dd-aa11-223344556677)
+2026-12-17 08:02:15,612 ERROR [checkout.api] Failed to persist order transaction: OperationalError: database connection pool exhausted
+Traceback (most recent call last):
+  File "/srv/app/checkout/service.py", line 142, in create_order
+    conn = db_pool.acquire(timeout=5.0)
+OperationalError: database connection pool exhausted
+2026-12-17 08:02:20,770 WARNING [payment.gateway] Upstream response delayed 3200ms from 10.24.18.42:8443
+2026-12-17 08:02:25,902 CRITICAL [health.monitor] Health check failed 3 consecutive times; database unreachable and worker queue stalled
+2026-12-17 08:04:42,105 INFO [api.server] Connection pool recycled; active connections=3/20
+2026-12-17 08:04:45,330 INFO [health.monitor] Readiness probe passing; service recovered
+2026-12-17 08:05:01,012 INFO [checkout.api] Order ord-882290 authorized in 51ms

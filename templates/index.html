@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="lt-card mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <div class="lt-eyebrow mb-2">Local Incident Forensics</div>
+      <h1 class="h2 fw-bold mb-3" style="letter-spacing: -0.025em;">
+        Turn thousands of raw log lines into a clear incident timeline.
+      </h1>
+      <p class="text-secondary mb-4">
+        Upload application logs (<code>.log</code> or <code>.txt</code>) to extract timestamps across
+        multiple formats, cluster repeated errors, spot unusual silence gaps, trace failure escalation
+        sequences, and export structured PDF or CSV post-mortem reports — running 100% locally.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('upload.upload_log') }}" class="btn btn-lt-accent">
+          Upload Log File
+        </a>
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-lt-outline">
+          Open Dashboard
+        </a>
+        <a href="{{ url_for('main.compare') }}" class="btn btn-lt-outline">
+          Compare Two Logs
+        </a>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="p-3 rounded-3 border" style="background-color: var(--lt-surface-code);">
+        <div class="small fw-bold text-uppercase text-muted mb-2">Workspace Snapshot</div>
+        <div class="row g-2">
+          <div class="col-6">
+            <div class="p-2 bg-white border rounded-2">
+              <div class="small text-muted">Analyzed Files</div>
+              <div class="fs-4 fw-bold">{{ metrics.total_analyses or 0 }}</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2 bg-white border rounded-2">
+              <div class="small text-muted">Lines Processed</div>
+              <div class="fs-4 fw-bold">{{ "{:,}".format(metrics.total_lines or 0) }}</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2 bg-white border rounded-2">
+              <div class="small text-muted">Errors &amp; Critical</div>
+              <div class="fs-4 fw-bold" style="color: var(--lt-err);">
+                {{ (metrics.total_errors or 0) + (metrics.total_criticals or 0) }}
+              </div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2 bg-white border rounded-2">
+              <div class="small text-muted">Warnings Logged</div>
+              <div class="fs-4 fw-bold" style="color: var(--lt-warn);">
+                {{ metrics.total_warnings or 0 }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mb-4">
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <div>
+      <div class="lt-eyebrow">Pipeline Architecture</div>
+      <h2 class="h5 fw-bold m-0">How LogTrace reconstructs an incident</h2>
+    </div>
+  </div>
+  <div class="lt-workflow-grid">
+    <div class="lt-workflow-step">
+      <div class="lt-step-num">1</div>
+      <h3 class="h6 fw-bold">Ingest &amp; Validate</h3>
+      <p class="small text-secondary m-0">
+        Verifies <code>.log</code> / <code>.txt</code> extensions, rejects binary disguises, and streams lines safely.
+      </p>
+    </div>
+    <div class="lt-workflow-step">
+      <div class="lt-step-num">2</div>
+      <h3 class="h6 fw-bold">Parse &amp; Classify</h3>
+      <p class="small text-secondary m-0">
+        Handles ISO-8601, Python logging, CLF, Syslog, and JSON logs while preserving unrecognized lines.
+      </p>
+    </div>
+    <div class="lt-workflow-step">
+      <div class="lt-step-num">3</div>
+      <h3 class="h6 fw-bold">Cluster &amp; Detect Gaps</h3>
+      <p class="small text-secondary m-0">
+        Normalizes IDs/IPs to group error storms, traces precursor chains, and detects log silence windows.
+      </p>
+    </div>
+    <div class="lt-workflow-step">
+      <div class="lt-step-num">4</div>
+      <h3 class="h6 fw-bold">Timeline &amp; Reports</h3>
+      <p class="small text-secondary m-0">
+        Builds an interactive timeline, Matplotlib visuals, and downloadable PDF &amp; CSV reports.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="row g-4">
+  <div class="col-lg-6">
+    <div class="lt-card h-100">
+      <div class="lt-card-header">
+        <h2 class="lt-card-title">Try a Sample Incident Log</h2>
+        <span class="small text-muted">1-click demo</span>
+      </div>
+      <div class="d-flex flex-column gap-2">
+        {% for sample in samples %}
+          <div class="p-3 rounded-2 border d-flex justify-content-between align-items-center gap-3" style="background-color: var(--lt-surface-code);">
+            <div>
+              <div class="fw-semibold small">{{ sample.label }}</div>
+              <div class="text-muted" style="font-size: 0.8rem;">{{ sample.desc }}</div>
+              <div class="font-mono text-muted mt-1" style="font-size: 0.74rem;">{{ sample.filename }}</div>
+            </div>
+            <form method="post" action="{{ url_for('upload.upload_log') }}" class="flex-shrink-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="sample_name" value="{{ sample.filename }}" />
+              <button type="submit" class="btn btn-lt-outline btn-sm">Analyze</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="lt-card h-100">
+      <div class="lt-card-header">
+        <h2 class="lt-card-title">Recent Analyses</h2>
+        <a href="{{ url_for('main.history') }}" class="small fw-semibold">View all &rarr;</a>
+      </div>
+      {% if recent_analyses %}
+        <div class="table-responsive">
+          <table class="lt-table">
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Severity</th>
+                <th>Err / Warn</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in recent_analyses %}
+                <tr>
+                  <td>
+                    <a href="{{ url_for('analysis.analysis_detail', analysis_id=item.id) }}" class="fw-semibold">
+                      {{ item.original_filename }}
+                    </a>
+                    <div class="small text-muted font-mono">{{ "{:,}".format(item.total_lines) }} lines</div>
+                  </td>
+                  <td><span class="sev-badge sev-{{ item.incident_severity }}">{{ item.incident_severity }}</span></td>
+                  <td class="font-mono small">{{ item.critical_count + item.error_count }} / {{ item.warning_count }}</td>
+                  <td class="text-end">
+                    <a href="{{ url_for('analysis.timeline_view', analysis_id=item.id) }}" class="btn btn-lt-outline btn-sm">Timeline</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="text-center py-5 text-muted">
+          <p class="mb-3">No log files analyzed yet.</p>
+          <a href="{{ url_for('upload.upload_log') }}" class="btn btn-lt-primary btn-sm">Upload Your First Log</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

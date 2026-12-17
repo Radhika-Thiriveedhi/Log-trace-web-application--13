@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Upload Logs — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="lt-card">
+      <div class="lt-card-header">
+        <div>
+          <div class="lt-eyebrow">Log Ingestion</div>
+          <h1 class="h4 fw-bold m-0">Upload Application Log File</h1>
+        </div>
+        <span class="sev-badge sev-INFO">Max {{ max_mb }} MB &middot; .log / .txt</span>
+      </div>
+
+      <form
+        id="lt-upload-form"
+        method="post"
+        action="{{ url_for('upload.upload_log') }}"
+        enctype="multipart/form-data"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <div
+          id="lt-dropzone"
+          class="lt-dropzone mb-3"
+          tabindex="0"
+          role="button"
+          aria-label="Drop .log or .txt file or click to browse"
+          data-max-bytes="{{ max_mb * 1024 * 1024 }}"
+        >
+          <div class="fw-bold mb-1">Drop a .log or .txt file here, or click to browse</div>
+          <div class="small text-secondary">
+            Supports plain-text app logs, Python/Java stack traces, Nginx/Apache logs, Syslog, and JSON lines.
+          </div>
+          <input
+            type="file"
+            id="logfile"
+            name="logfile"
+            accept=".log,.txt,text/plain"
+            class="d-none"
+          />
+        </div>
+
+        <div id="lt-selected-file" class="lt-alert lt-alert-success d-none mb-3"></div>
+        <div id="lt-upload-error" class="lt-alert lt-alert-danger d-none mb-3"></div>
+
+        <div class="row g-3 align-items-end mb-4">
+          <div class="col-sm-6">
+            <label for="time_gap_threshold" class="form-label small fw-semibold">
+              Time-Gap Anomaly Threshold (seconds)
+            </label>
+            <input
+              type="number"
+              class="form-control"
+              id="time_gap_threshold"
+              name="time_gap_threshold"
+              value="{{ default_gap }}"
+              min="5"
+              max="86400"
+            />
+            <div class="form-text">Minimum silence duration flagged as an unusual log gap.</div>
+          </div>
+          <div class="col-sm-6 text-sm-end">
+            <button type="submit" id="lt-upload-submit" class="btn btn-lt-accent w-100 py-2">
+              Run Incident Analysis
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4 d-flex flex-column gap-4">
+    <div class="lt-card">
+      <div class="lt-card-header">
+        <h2 class="lt-card-title">Validation &amp; Privacy</h2>
+      </div>
+      <ul class="small text-secondary ps-3 mb-0 d-flex flex-column gap-2">
+        <li>Only <code>.log</code> and <code>.txt</code> files up to {{ max_mb }} MB are accepted.</li>
+        <li>Binary payloads renamed to <code>.log</code> are detected and rejected before parsing.</li>
+        <li>Unrecognized lines are never silently dropped — they are stored as <code>UNKNOWN</code> for audit.</li>
+        <li>Everything executes locally inside SQLite with zero external AI or API calls.</li>
+      </ul>
+    </div>
+
+    <div class="lt-card">
+      <div class="lt-card-header">
+        <h2 class="lt-card-title">Built-In Sample Logs</h2>
+      </div>
+      <div class="d-flex flex-column gap-2">
+        {% for sample in samples %}
+          <form method="post" action="{{ url_for('upload.upload_log') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="sample_name" value="{{ sample.filename }}" />
+            <button type="submit" class="btn btn-lt-outline w-100 text-start">
+              <div class="fw-semibold small">{{ sample.label }}</div>
+              <div class="text-muted font-mono" style="font-size: 0.74rem;">{{ sample.filename }}</div>
+            </button>
+          </form>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

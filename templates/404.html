@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="lt-card text-center py-5 mx-auto" style="max-width: 560px;">
+  <div class="lt-eyebrow mb-2">Error 404</div>
+  <h1 class="h3 fw-bold mb-2">Record or route not found</h1>
+  <p class="text-secondary mb-4">
+    The requested incident analysis or page does not exist, or may have been deleted from local history.
+  </p>
+  <div class="d-flex justify-content-center gap-2">
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-lt-primary">Go to Dashboard</a>
+    <a href="{{ url_for('main.history') }}" class="btn btn-lt-outline">Browse History</a>
+    <a href="{{ url_for('upload.upload_log') }}" class="btn btn-lt-accent">Upload Log</a>
+  </div>
+</div>
+{% endblock %}

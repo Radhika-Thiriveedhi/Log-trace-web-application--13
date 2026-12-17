@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Error Clusters: {{ analysis.original_filename }} — {{ app_name }}{% endblock %}
+
+{% block context_bar %}
+  {% include "_analysis_context.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="lt-card mb-4">
+  <div class="lt-card-header flex-wrap">
+    <div>
+      <div class="lt-eyebrow">Pattern Aggregation</div>
+      <h1 class="h4 fw-bold m-0">Repeated Error &amp; Warning Clusters</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      {% for lvl in ['ALL', 'CRITICAL', 'ERROR', 'WARNING', 'UNKNOWN'] %}
+        <a
+          href="{{ url_for('analysis.errors_view', analysis_id=analysis.id, level=lvl) }}"
+          class="lt-pill-filter {% if level_filter == lvl %}active{% endif %}"
+        >{{ 'All Faults' if lvl == 'ALL' else lvl }}</a>
+      {% endfor %}
+      <a
+        href="{{ url_for('reports.download_csv', analysis_id=analysis.id, type='groups') }}"
+        class="btn btn-lt-outline btn-sm"
+      >Export Clusters CSV</a>
+    </div>
+  </div>
+
+  {% if groups %}
+    <div class="table-responsive">
+      <table class="lt-table">
+        <thead>
+          <tr>
+            <th>Severity</th>
+            <th>Count</th>
+            <th>Rate / Span</th>
+            <th>Normalized Pattern &amp; Sample</th>
+            <th>First &rarr; Last Seen</th>
+            <th>Lines</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for grp in groups %}
+            <tr>
+              <td>
+                <span class="sev-badge sev-{{ grp.level }}">{{ grp.level }}</span>
+                {% if grp.is_flood %}
+                  <div class="mt-1"><span class="sev-badge sev-CRITICAL">FLOOD</span></div>
+                {% elif grp.is_repeated %}
+                  <div class="mt-1"><span class="sev-badge sev-WARNING">REPEATED</span></div>
+                {% endif %}
+              </td>
+              <td class="font-mono fw-bold fs-6">{{ grp.count }}</td>
+              <td class="font-mono small">
+                {% if grp.rate_per_minute %}
+                  {{ grp.rate_per_minute }}/min<br />
+                {% endif %}
+                <span class="text-muted">{{ grp.span_seconds | format_duration }}</span>
+              </td>
+              <td>
+                <div class="font-mono small fw-semibold mb-1">{{ grp.sample_message }}</div>
+                <div class="font-mono text-muted" style="font-size: 0.74rem;">
+                  Signature: {{ grp.signature }}
+                </div>
+                {% if grp.components %}
+                  <div class="mt-1 d-flex flex-wrap gap-1">
+                    {% for comp in grp.components %}
+                      <span class="badge bg-light text-dark border font-mono">{{ comp }}</span>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </td>
+              <td class="font-mono small text-nowrap">
+                <div>{{ grp.first_seen | format_ts }}</div>
+                <div class="text-muted">{{ grp.last_seen | format_ts }}</div>
+              </td>
+              <td class="font-mono small">
+                {{ grp.sample_lines | join(', ') }}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-center py-4 text-muted">
+      No errors, warnings, or unrecognized groups match the current filter.
+    </div>
+  {% endif %}
+</div>
+
+<section class="lt-card">
+  <div class="lt-card-header">
+    <div>
+      <h2 class="lt-card-title">Unrecognized / Non-Standard Lines ({{ unrecognized_total }})</h2>
+      <div class="small text-muted">
+        Lines lacking recognized timestamps or standard severity tags are surfaced here rather than ignored
+      </div>
+    </div>
+  </div>
+  {% if unrecognized_entries %}
+    <div class="table-responsive">
+      <table class="lt-table lt-log-table">
+        <thead>
+          <tr>
+            <th class="text-end">Line</th>
+            <th>Raw Content</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in unrecognized_entries %}
+            <tr class="lt-log-row-unrec">
+              <td class="lt-line-num">{{ entry.line_number }}</td>
+              <td>{{ entry.raw_line }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="small text-muted m-0">All non-empty lines matched recognized log patterns.</p>
+  {% endif %}
+</section>
+{% endblock %}

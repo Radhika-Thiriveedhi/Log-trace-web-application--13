@@ -1,0 +1,14 @@
+{"timestamp": "2026-12-17T14:10:00Z", "level": "INFO", "service": "edge-gateway", "message": "Edge proxy started on node edge-04"}
+{"timestamp": "2026-12-17T14:10:15Z", "level": "INFO", "service": "edge-gateway", "message": "Upstream billing-svc healthy (latency=18ms)"}
+{"timestamp": "2026-12-17T14:11:02Z", "level": "WARNING", "service": "rate-limiter", "message": "Rate limit approaching threshold for tenant 4819 (88% quota)"}
+{"timestamp": "2026-12-17T14:11:18Z", "level": "WARNING", "service": "edge-gateway", "message": "Upstream billing-svc slow response 2450ms"}
+{"timestamp": "2026-12-17T14:11:30Z", "level": "ERROR", "service": "edge-gateway", "message": "504 Gateway Timeout calling upstream billing-svc from 192.168.10.14"}
+{"timestamp": "2026-12-17T14:11:31Z", "level": "ERROR", "service": "edge-gateway", "message": "504 Gateway Timeout calling upstream billing-svc from 192.168.10.22"}
+{"timestamp": "2026-12-17T14:11:32Z", "level": "ERROR", "service": "edge-gateway", "message": "504 Gateway Timeout calling upstream billing-svc from 192.168.10.35"}
+{"timestamp": "2026-12-17T14:11:33Z", "level": "ERROR", "service": "edge-gateway", "message": "504 Gateway Timeout calling upstream billing-svc from 192.168.10.48"}
+{"timestamp": "2026-12-17T14:11:35Z", "level": "ERROR", "service": "edge-gateway", "message": "502 Bad Gateway upstream connection reset by peer 10.0.8.19:9000"}
+{"timestamp": "2026-12-17T14:11:36Z", "level": "ERROR", "service": "edge-gateway", "message": "502 Bad Gateway upstream connection reset by peer 10.0.8.19:9000"}
+{"timestamp": "2026-12-17T14:11:40Z", "level": "WARNING", "service": "circuit-breaker", "message": "Circuit breaker OPEN for upstream billing-svc; failing fast for 30s"}
+{"timestamp": "2026-12-17T14:11:45Z", "level": "CRITICAL", "service": "edge-gateway", "message": "Service unavailable: zero healthy upstream targets remaining for billing-svc"}
+{"timestamp": "2026-12-17T14:13:20Z", "level": "INFO", "service": "circuit-breaker", "message": "Circuit breaker HALF-OPEN probe succeeded for billing-svc"}
+{"timestamp": "2026-12-17T14:13:25Z", "level": "INFO", "service": "edge-gateway", "message": "Upstream billing-svc recovered (latency=29ms)"}

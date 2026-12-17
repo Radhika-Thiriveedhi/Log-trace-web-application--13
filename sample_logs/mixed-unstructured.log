@@ -1,0 +1,12 @@
+Dec 17 09:30:01 app-worker-01 systemd[1]: Started Background Media Transcoder.
+[17/Dec/2026:09:30:10 +0000] "GET /api/v1/jobs HTTP/1.1" 200 1420
+[17/Dec/2026:09:30:44 +0000] "POST /api/v1/render HTTP/1.1" 429 312
+2026/12/17 09:31:02 [warn] 412#0: *91 an upstream response is buffered to a temporary file
+--- raw worker stdout flush without timestamp header ---
+worker-01 cache checksum mismatch payload_id=99182
+2026-12-17 09:31:15 ERROR [storage.io] No space left on device writing /var/tmp/chunk_99182.bin
+2026-12-17 09:31:16 ERROR [storage.io] No space left on device writing /var/tmp/chunk_99183.bin
+2026-12-17 09:31:17 ERROR [storage.io] No space left on device writing /var/tmp/chunk_99184.bin
+2026-12-17 09:33:05 CRITICAL [kernel.mem] OOMKilled worker process pid=4481 rss=3980MB
+unrecognized garbage sequence ### 0xFFAE || sync lost
+2026-12-17 09:33:40 INFO [systemd] Restarted Background Media Transcoder after failure

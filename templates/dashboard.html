@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <div class="lt-eyebrow">Operations Overview</div>
+    <h1 class="h3 fw-bold m-0">Incident Analysis Dashboard</h1>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('upload.upload_log') }}" class="btn btn-lt-accent">+ Analyze New Log</a>
+    <a href="{{ url_for('main.compare') }}" class="btn btn-lt-outline">Compare Runs</a>
+  </div>
+</div>
+
+<section class="lt-kpi-grid mb-4">
+  <div class="lt-kpi-card accent-terracotta">
+    <div class="lt-kpi-label">Total Analyses</div>
+    <div class="lt-kpi-value">{{ metrics.total_analyses or 0 }}</div>
+    <div class="lt-kpi-meta">{{ "{:,}".format(metrics.total_lines or 0) }} total lines inspected</div>
+  </div>
+  <div class="lt-kpi-card accent-crimson">
+    <div class="lt-kpi-label">Critical Issues</div>
+    <div class="lt-kpi-value" style="color: var(--lt-crit);">{{ metrics.total_criticals or 0 }}</div>
+    <div class="lt-kpi-meta">Fatal / service outage events</div>
+  </div>
+  <div class="lt-kpi-card accent-crimson">
+    <div class="lt-kpi-label">Total Errors</div>
+    <div class="lt-kpi-value" style="color: var(--lt-err);">{{ "{:,}".format(metrics.total_errors or 0) }}</div>
+    <div class="lt-kpi-meta">Exceptions, 5xx &amp; failures</div>
+  </div>
+  <div class="lt-kpi-card accent-amber">
+    <div class="lt-kpi-label">Total Warnings</div>
+    <div class="lt-kpi-value" style="color: var(--lt-warn);">{{ "{:,}".format(metrics.total_warnings or 0) }}</div>
+    <div class="lt-kpi-meta">Early degradation signals</div>
+  </div>
+  <div class="lt-kpi-card accent-pine">
+    <div class="lt-kpi-label">Unrecognized Lines</div>
+    <div class="lt-kpi-value">{{ "{:,}".format(metrics.total_unrecognized or 0) }}</div>
+    <div class="lt-kpi-meta">Safely preserved for inspection</div>
+  </div>
+</section>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="lt-card h-100">
+      <div class="lt-card-header">
+        <div>
+          <h2 class="lt-card-title">
+            {% if latest_analysis %}
+              Latest Incident Activity: {{ latest_analysis.original_filename }}
+            {% else %}
+              Latest Incident Activity
+            {% endif %}
+          </h2>
+          {% if latest_analysis %}
+            <div class="small text-muted">
+              {{ latest_analysis.first_timestamp | format_ts }} &rarr; {{ latest_analysis.last_timestamp | format_ts }}
+            </div>
+          {% endif %}
+        </div>
+        {% if latest_analysis %}
+          <a href="{{ url_for('analysis.timeline_view', analysis_id=latest_analysis.id) }}" class="btn btn-lt-outline btn-sm">
+            Inspect Timeline
+          </a>
+        {% endif %}
+      </div>
+
+      {% if latest_analysis and latest_analysis.severity_buckets %}
+        <div class="lt-legend-row mb-2">
+          <span class="lt-legend-item"><span class="lt-legend-dot" style="background:#991B1B;"></span>CRITICAL</span>
+          <span class="lt-legend-item"><span class="lt-legend-dot" style="background:#DC2626;"></span>ERROR</span>
+          <span class="lt-legend-item"><span class="lt-legend-dot" style="background:#D97706;"></span>WARNING</span>
+          <span class="lt-legend-item"><span class="lt-legend-dot" style="background:#2F5D50;"></span>INFO</span>
+        </div>
+        <div class="lt-chart-wrap">
+          <canvas
+            id="lt-dashboard-chart"
+            class="lt-chart-canvas"
+            data-buckets='{{ latest_analysis.severity_buckets | tojson }}'
+          ></canvas>
+        </div>
+      {% else %}
+        <div class="text-center py-5 text-muted">
+          Upload a timestamped log file to visualize time-bucketed incident activity here.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="lt-card h-100">
+      <div class="lt-card-header">
+        <h2 class="lt-card-title">Top Recurring Faults</h2>
+      </div>
+      {% if metrics.top_recurring_errors %}
+        <div class="d-flex flex-column gap-2">
+          {% for err in metrics.top_recurring_errors %}
+            <div class="p-2 rounded-2 border" style="background-color: var(--lt-surface-code);">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="sev-badge sev-{{ err.level }}">{{ err.level }}</span>
+                <span class="font-mono small fw-bold">{{ err.occurrences }}x ({{ err.file_count }} file{{ 's' if err.file_count != 1 else '' }})</span>
+              </div>
+              <div class="font-mono small text-break" style="font-size: 0.78rem;">
+                {{ err.sample_message | truncate_text(95) }}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small m-0">No recurring errors recorded across analyses yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<section class="lt-card">
+  <div class="lt-card-header">
+    <h2 class="lt-card-title">Recent Incident Runs</h2>
+    <a href="{{ url_for('main.history') }}" class="small fw-semibold">Full history &rarr;</a>
+  </div>
+  {% if metrics.recent_analyses %}
+    <div class="table-responsive">
+      <table class="lt-table">
+        <thead>
+          <tr>
+            <th>File Name</th>
+            <th>Severity</th>
+            <th>Lines</th>
+            <th>CRIT / ERR / WARN</th>
+            <th>Window</th>
+            <th>Analyzed</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for run in metrics.recent_analyses %}
+            <tr>
+              <td class="fw-semibold">{{ run.original_filename }}</td>
+              <td><span class="sev-badge sev-{{ run.incident_severity }}">{{ run.incident_severity }}</span></td>
+              <td class="font-mono">{{ "{:,}".format(run.total_lines) }}</td>
+              <td class="font-mono">
+                <span style="color:var(--lt-crit);">{{ run.critical_count }}</span> /
+                <span style="color:var(--lt-err);">{{ run.error_count }}</span> /
+                <span style="color:var(--lt-warn);">{{ run.warning_count }}</span>
+              </td>
+              <td class="font-mono small">{{ run.duration_seconds | format_duration }}</td>
+              <td class="small text-muted">{{ run.created_at | format_ts }}</td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('analysis.analysis_detail', analysis_id=run.id) }}" class="btn btn-lt-primary btn-sm">Analysis</a>
+                <a href="{{ url_for('analysis.timeline_view', analysis_id=run.id) }}" class="btn btn-lt-outline btn-sm">Timeline</a>
+                <a href="{{ url_for('reports.download_pdf', analysis_id=run.id) }}" class="btn btn-lt-outline btn-sm">PDF</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-center py-4 text-muted">
+      No analyses yet. <a href="{{ url_for('upload.upload_log') }}">Upload a log file</a> to get started.
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

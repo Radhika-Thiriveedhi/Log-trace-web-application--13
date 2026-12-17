@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Incident Timeline Stream & Density Scrubber Styles
+   ========================================================================== */
+
+.lt-timeline-stream {
+  position: relative;
+  padding-left: 1.75rem;
+  margin: 0.5rem 0;
+}
+
+.lt-timeline-stream::before {
+  content: "";
+  position: absolute;
+  left: 0.55rem;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  width: 2px;
+  background-color: var(--lt-border-strong);
+}
+
+.lt-tl-item {
+  position: relative;
+  margin-bottom: 0.95rem;
+  background-color: var(--lt-surface);
+  border: 1px solid var(--lt-border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+
+.lt-tl-item::before {
+  content: "";
+  position: absolute;
+  left: -1.52rem;
+  top: 1.02rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--lt-ink-muted);
+  border: 2px solid var(--lt-bg);
+}
+
+.lt-tl-item.tl-CRITICAL::before {
+  background-color: var(--lt-crit);
+}
+
+.lt-tl-item.tl-ERROR::before {
+  background-color: var(--lt-err);
+}
+
+.lt-tl-item.tl-WARNING::before {
+  background-color: var(--lt-warn);
+}
+
+.lt-tl-item.tl-INFO::before {
+  background-color: var(--lt-pine);
+}
+
+.lt-tl-item.tl-GAP {
+  border-style: dashed;
+  border-color: var(--lt-unknown-border);
+  background-color: var(--lt-unknown-bg);
+}
+
+.lt-tl-item.tl-GAP::before {
+  background-color: var(--lt-accent);
+  border-radius: 3px;
+}
+
+.lt-tl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.38rem;
+  font-size: 0.81rem;
+}
+
+.lt-tl-time {
+  font-family: var(--lt-font-mono);
+  color: var(--lt-ink-secondary);
+  font-size: 0.78rem;
+}
+
+.lt-tl-phase {
+  font-weight: 700;
+  color: var(--lt-ink);
+}
+
+.lt-tl-message {
+  font-family: var(--lt-font-mono);
+  font-size: 0.82rem;
+  color: var(--lt-ink);
+  word-break: break-word;
+  margin: 0;
+}
+
+.lt-pill-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--lt-border-strong);
+  background-color: var(--lt-surface);
+  color: var(--lt-ink-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lt-pill-filter:hover {
+  background-color: var(--lt-surface-alt);
+  color: var(--lt-ink);
+  text-decoration: none;
+}
+
+.lt-pill-filter.active {
+  background-color: var(--lt-ink);
+  border-color: var(--lt-ink);
+  color: #ffffff;
+}
+
+.lt-scrubber-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background-color: var(--lt-ink);
+  color: #ffffff;
+  font-size: 0.76rem;
+  padding: 0.38rem 0.58rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  z-index: 20;
+  display: none;
+}

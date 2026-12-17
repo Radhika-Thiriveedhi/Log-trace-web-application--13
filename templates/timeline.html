@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Timeline: {{ analysis.original_filename }} — {{ app_name }}{% endblock %}
+
+{% block context_bar %}
+  {% include "_analysis_context.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="lt-card mb-4">
+  <div class="lt-card-header flex-wrap">
+    <div>
+      <div class="lt-eyebrow">Chronological Reconstruction</div>
+      <h1 class="h4 fw-bold m-0">Incident Density &amp; Timeline</h1>
+    </div>
+    <div class="lt-legend-row">
+      <span class="lt-legend-item"><span class="lt-legend-dot" style="background:#991B1B;"></span>CRITICAL</span>
+      <span class="lt-legend-item"><span class="lt-legend-dot" style="background:#DC2626;"></span>ERROR</span>
+      <span class="lt-legend-item"><span class="lt-legend-dot" style="background:#D97706;"></span>WARNING</span>
+      <span class="lt-legend-item"><span class="lt-legend-dot" style="background:#2F5D50;"></span>INFO</span>
+    </div>
+  </div>
+
+  {% if analysis.severity_buckets %}
+    <div class="position-relative">
+      <div id="lt-scrubber-tooltip" class="lt-scrubber-tooltip"></div>
+      <canvas
+        id="lt-timeline-canvas"
+        style="width: 100%; height: 210px; display: block;"
+        data-buckets='{{ analysis.severity_buckets | tojson }}'
+      ></canvas>
+    </div>
+    <div class="small text-muted mt-2">
+      Hover across bars to inspect exact event counts per time interval.
+    </div>
+  {% else %}
+    <div class="text-muted small py-3">
+      No parseable timestamps were detected in this file; inspect raw entries in the Log Explorer.
+    </div>
+  {% endif %}
+</div>
+
+<div class="lt-card">
+  <div class="lt-card-header flex-wrap">
+    <div>
+      <h2 class="lt-card-title">Event Progression Sequence</h2>
+      <div class="small text-muted">Consecutive identical signals are collapsed to highlight state transitions</div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      {% for lvl in ['ALL', 'CRITICAL', 'ERROR', 'WARNING', 'GAP', 'UNKNOWN'] %}
+        <button
+          type="button"
+          class="lt-pill-filter {% if level_filter == lvl %}active{% endif %}"
+          data-tl-filter="{{ lvl }}"
+        >{{ 'All Events' if lvl == 'ALL' else lvl }}</button>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if timeline_events %}
+    <div class="lt-timeline-stream">
+      {% for ev in timeline_events %}
+        <div class="lt-tl-item tl-{{ ev.level }}" data-level="{{ ev.level }}" data-kind="{{ ev.kind }}">
+          <div class="lt-tl-meta">
+            <span class="sev-badge sev-{{ ev.level }}">{{ ev.level }}</span>
+            <span class="lt-tl-phase">{{ ev.phase }}</span>
+            <span class="lt-tl-time">
+              {{ ev.timestamp | format_ts }}
+              {% if ev.end_timestamp and ev.end_timestamp != ev.timestamp %}
+                &rarr; {{ ev.end_timestamp | format_ts }}
+              {% endif %}
+            </span>
+            <span class="small text-muted font-mono">
+              Line {{ ev.line_number }}{% if ev.end_line and ev.end_line != ev.line_number %}–{{ ev.end_line }}{% endif %}
+            </span>
+            {% if ev.count and ev.count > 1 %}
+              <span class="sev-badge sev-WARNING">{{ ev.count }}x repeated</span>
+            {% endif %}
+            {% if ev.component %}
+              <span class="font-mono small text-muted">[{{ ev.component }}]</span>
+            {% endif %}
+          </div>
+          <div class="small fw-semibold mb-1">{{ ev.title }}</div>
+          <p class="lt-tl-message">{{ ev.message }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-4 text-muted">
+      No timeline events match this filter.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/timeline.js') }}"></script>
+{% endblock %}

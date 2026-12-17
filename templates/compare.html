@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Incident Comparison — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <div class="lt-eyebrow">Diff &amp; Regression Analysis</div>
+    <h1 class="h3 fw-bold m-0">Compare Two Incident Logs</h1>
+  </div>
+</div>
+
+<div class="lt-card mb-4">
+  <form method="get" action="{{ url_for('main.compare') }}" class="row g-3 align-items-end">
+    <div class="col-md-5">
+      <label for="baseline" class="form-label small fw-semibold">Baseline Log (Before / Reference)</label>
+      <select id="baseline" name="baseline" class="form-select">
+        <option value="">-- Select baseline analysis --</option>
+        {% for item in analyses %}
+          <option value="{{ item.id }}" {% if baseline_id == item.id %}selected{% endif %}>
+            #{{ item.id }} &middot; {{ item.original_filename }} ({{ item.incident_severity }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-5">
+      <label for="target" class="form-label small fw-semibold">Target Log (After / Current Incident)</label>
+      <select id="target" name="target" class="form-select">
+        <option value="">-- Select target analysis --</option>
+        {% for item in analyses %}
+          <option value="{{ item.id }}" {% if target_id == item.id %}selected{% endif %}>
+            #{{ item.id }} &middot; {{ item.original_filename }} ({{ item.incident_severity }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-lt-accent w-100">Compare</button>
+    </div>
+  </form>
+</div>
+
+{% if error_msg %}
+  <div class="lt-alert lt-alert-warning mb-4">{{ error_msg }}</div>
+{% endif %}
+
+{% if comparison %}
+  <section class="lt-kpi-grid mb-4">
+    <div class="lt-kpi-card accent-terracotta">
+      <div class="lt-kpi-label">Line Volume Delta</div>
+      <div class="lt-kpi-value">{{ "%+d"|format(comparison.deltas.total_lines) }}</div>
+      <div class="lt-kpi-meta">{{ comparison.baseline.total_lines }} &rarr; {{ comparison.target.total_lines }} lines</div>
+    </div>
+    <div class="lt-kpi-card accent-crimson">
+      <div class="lt-kpi-label">CRITICAL Delta</div>
+      <div class="lt-kpi-value" style="color: var(--lt-crit);">{{ "%+d"|format(comparison.deltas.critical) }}</div>
+      <div class="lt-kpi-meta">{{ comparison.baseline.critical_count }} &rarr; {{ comparison.target.critical_count }}</div>
+    </div>
+    <div class="lt-kpi-card accent-crimson">
+      <div class="lt-kpi-label">ERROR Delta</div>
+      <div class="lt-kpi-value" style="color: var(--lt-err);">{{ "%+d"|format(comparison.deltas.error) }}</div>
+      <div class="lt-kpi-meta">{{ comparison.baseline.error_count }} &rarr; {{ comparison.target.error_count }}</div>
+    </div>
+    <div class="lt-kpi-card accent-amber">
+      <div class="lt-kpi-label">WARNING Delta</div>
+      <div class="lt-kpi-value" style="color: var(--lt-warn);">{{ "%+d"|format(comparison.deltas.warning) }}</div>
+      <div class="lt-kpi-meta">{{ comparison.baseline.warning_count }} &rarr; {{ comparison.target.warning_count }}</div>
+    </div>
+  </section>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="lt-card h-100">
+        <div class="lt-card-header">
+          <h2 class="lt-card-title">New Fault Patterns in Target ({{ comparison.new_patterns | length }})</h2>
+        </div>
+        {% if comparison.new_patterns %}
+          <div class="d-flex flex-column gap-2">
+            {% for p in comparison.new_patterns[:10] %}
+              <div class="p-2 rounded-2 border" style="background-color: var(--lt-err-bg);">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="sev-badge sev-{{ p.level }}">{{ p.level }}</span>
+                  <span class="font-mono small fw-bold">{{ p.count_b }}x new</span>
+                </div>
+                <div class="font-mono small">{{ p.sample_message }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted m-0">No newly introduced warning/error patterns.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="lt-card h-100">
+        <div class="lt-card-header">
+          <h2 class="lt-card-title">Resolved Since Baseline ({{ comparison.resolved_patterns | length }})</h2>
+        </div>
+        {% if comparison.resolved_patterns %}
+          <div class="d-flex flex-column gap-2">
+            {% for p in comparison.resolved_patterns[:10] %}
+              <div class="p-2 rounded-2 border" style="background-color: var(--lt-pine-soft);">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="sev-badge sev-{{ p.level }}">{{ p.level }}</span>
+                  <span class="font-mono small fw-bold">Was {{ p.count_a }}x (0 now)</span>
+                </div>
+                <div class="font-mono small">{{ p.sample_message }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted m-0">No baseline fault signatures disappeared in target.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="lt-card">
+    <div class="lt-card-header">
+      <h2 class="lt-card-title">Shared Fault Patterns — Frequency Shift</h2>
+    </div>
+    {% if comparison.changed_patterns %}
+      <div class="table-responsive">
+        <table class="lt-table">
+          <thead>
+            <tr>
+              <th>Level</th>
+              <th>Baseline</th>
+              <th>Target</th>
+              <th>Delta</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in comparison.changed_patterns %}
+              <tr>
+                <td><span class="sev-badge sev-{{ p.level }}">{{ p.level }}</span></td>
+                <td class="font-mono">{{ p.count_a }}</td>
+                <td class="font-mono">{{ p.count_b }}</td>
+                <td class="font-mono fw-bold" style="color: {{ 'var(--lt-err)' if p.delta > 0 else ('var(--lt-pine)' if p.delta < 0 else 'var(--lt-ink-muted)') }};">
+                  {{ "%+d"|format(p.delta) }}
+                </td>
+                <td class="font-mono small">{{ p.sample_message }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="small text-muted m-0">No overlapping fault patterns found between these two logs.</p>
+    {% endif %}
+  </div>
+{% elif analyses | length < 2 %}
+  <div class="lt-card text-center py-5 text-muted">
+    Analyze at least two log files to compare incident behavior across runs.
+    <div class="mt-3">
+      <a href="{{ url_for('upload.upload_log') }}" class="btn btn-lt-accent btn-sm">Upload Logs</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

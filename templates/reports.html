@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Reports — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <div class="lt-eyebrow">Export &amp; Post-Mortem</div>
+    <h1 class="h3 fw-bold m-0">Incident Reports Center</h1>
+  </div>
+  <a href="{{ url_for('upload.upload_log') }}" class="btn btn-lt-accent">+ Analyze Another Log</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="lt-card h-100">
+      <div class="lt-card-header">
+        <h2 class="lt-card-title">Select Analysis</h2>
+      </div>
+      {% if analyses %}
+        <div class="d-flex flex-column gap-2">
+          {% for item in analyses %}
+            {% set is_selected = selected_analysis and selected_analysis.id == item.id %}
+            <a
+              href="{{ url_for('reports.reports_hub', analysis_id=item.id) }}"
+              class="p-3 rounded-2 border d-flex justify-content-between align-items-center text-decoration-none"
+              style="background-color: {{ 'var(--lt-accent-soft)' if is_selected else 'var(--lt-surface-code)' }}; border-color: {{ 'var(--lt-accent)' if is_selected else 'var(--lt-border)' }} !important;"
+            >
+              <div>
+                <div class="fw-semibold small text-dark">{{ item.original_filename }}</div>
+                <div class="font-mono text-muted" style="font-size: 0.75rem;">
+                  #{{ item.id }} &middot; {{ "{:,}".format(item.total_lines) }} lines &middot; {{ item.created_at | format_ts }}
+                </div>
+              </div>
+              <span class="sev-badge sev-{{ item.incident_severity }}">{{ item.incident_severity }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small m-0">No analyzed logs available yet. Upload a log first.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="lt-card h-100">
+      {% if selected_analysis %}
+        <div class="lt-card-header flex-wrap">
+          <div>
+            <h2 class="lt-card-title">{{ selected_analysis.original_filename }}</h2>
+            <div class="small text-muted">Analysis #{{ selected_analysis.id }} &middot; {{ selected_analysis.incident_severity }}</div>
+          </div>
+          <a href="{{ url_for('analysis.analysis_detail', analysis_id=selected_analysis.id) }}" class="btn btn-lt-outline btn-sm">
+            Open Full Analysis
+          </a>
+        </div>
+
+        <p class="small text-secondary mb-3">{{ selected_analysis.summary_text }}</p>
+
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <a href="{{ url_for('reports.download_pdf', analysis_id=selected_analysis.id) }}" class="btn btn-lt-accent">
+            Download PDF Report
+          </a>
+          <a href="{{ url_for('reports.download_csv', analysis_id=selected_analysis.id, type='entries') }}" class="btn btn-lt-primary">
+            Download Entries CSV
+          </a>
+          <a href="{{ url_for('reports.download_csv', analysis_id=selected_analysis.id, type='groups') }}" class="btn btn-lt-outline">
+            Download Error Clusters CSV
+          </a>
+        </div>
+
+        <div class="border rounded-2 p-2 bg-white text-center">
+          <div class="small fw-semibold text-muted mb-2">Embedded Matplotlib Incident Chart</div>
+          <img
+            src="{{ url_for('reports.serve_chart', analysis_id=selected_analysis.id) }}"
+            alt="Incident chart preview"
+            class="img-fluid rounded"
+          />
+        </div>
+      {% else %}
+        <div class="text-center py-5 text-muted">
+          Select an analyzed file on the left or <a href="{{ url_for('upload.upload_log') }}">upload a log file</a> to generate PDF and CSV reports.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

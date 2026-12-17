@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+{% block title %}Analysis: {{ analysis.original_filename }} — {{ app_name }}{% endblock %}
+
+{% block context_bar %}
+  {% include "_analysis_context.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="lt-card mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div>
+      <div class="lt-eyebrow">Incident Summary</div>
+      <h1 class="h4 fw-bold mb-1">{{ analysis.original_filename }}</h1>
+      <div class="small text-muted font-mono">
+        {{ analysis.first_timestamp | format_ts }} &rarr; {{ analysis.last_timestamp | format_ts }}
+        &middot; Size: {{ analysis.file_size_bytes | format_bytes }}
+        &middot; Gap threshold: {{ analysis.time_gap_threshold }}s
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('reports.download_pdf', analysis_id=analysis.id) }}" class="btn btn-lt-primary btn-sm">Download PDF</a>
+      <a href="{{ url_for('reports.download_csv', analysis_id=analysis.id, type='entries') }}" class="btn btn-lt-outline btn-sm">Export CSV</a>
+      <a href="{{ url_for('main.compare', target=analysis.id) }}" class="btn btn-lt-outline btn-sm">Compare</a>
+    </div>
+  </div>
+  <p class="mb-3">{{ analysis.summary_text }}</p>
+
+  <div class="row g-2 text-center">
+    <div class="col-6 col-md-2">
+      <div class="p-2 border rounded-2 bg-light">
+        <div class="small text-muted">CRITICAL</div>
+        <div class="fs-5 fw-bold" style="color: var(--lt-crit);">{{ analysis.critical_count }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="p-2 border rounded-2 bg-light">
+        <div class="small text-muted">ERROR</div>
+        <div class="fs-5 fw-bold" style="color: var(--lt-err);">{{ analysis.error_count }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="p-2 border rounded-2 bg-light">
+        <div class="small text-muted">WARNING</div>
+        <div class="fs-5 fw-bold" style="color: var(--lt-warn);">{{ analysis.warning_count }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="p-2 border rounded-2 bg-light">
+        <div class="small text-muted">INFO</div>
+        <div class="fs-5 fw-bold" style="color: var(--lt-pine);">{{ analysis.info_count }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="p-2 border rounded-2 bg-light">
+        <div class="small text-muted">DEBUG</div>
+        <div class="fs-5 fw-bold text-secondary">{{ analysis.debug_count }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="p-2 border rounded-2 bg-light">
+        <div class="small text-muted">UNRECOGNIZED</div>
+        <div class="fs-5 fw-bold" style="color: var(--lt-unknown);">{{ analysis.unrecognized_lines }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="lt-card h-100">
+      <div class="lt-card-header">
+        <h2 class="lt-card-title">Possible Root-Cause Clues</h2>
+        <span class="small text-muted">Heuristic signals (not confirmed causes)</span>
+      </div>
+      {% if analysis.root_cause_clues %}
+        <div class="d-flex flex-column gap-3">
+          {% for clue in analysis.root_cause_clues %}
+            <div class="lt-clue-card">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                <strong class="small">{{ clue.category }}</strong>
+                <span class="sev-badge sev-{{ 'HIGH' if clue.confidence == 'High Signal' else 'MEDIUM' }}">
+                  {{ clue.confidence }} &middot; {{ clue.evidence_count }} hits
+                </span>
+              </div>
+              <div class="fw-semibold small mb-1">{{ clue.title }}</div>
+              <p class="small text-secondary mb-2">{{ clue.explanation }}</p>
+              {% if clue.recommended_checks %}
+                <ul class="small text-muted ps-3 mb-0">
+                  {% for chk in clue.recommended_checks %}
+                    <li>{{ chk }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No rule-based failure clues triggered for this file.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="lt-card h-100">
+      <div class="lt-card-header">
+        <h2 class="lt-card-title">Detected Anomalies &amp; Time Gaps</h2>
+        <span class="small text-muted">{{ analysis.anomalies | length }} finding(s)</span>
+      </div>
+      {% if analysis.anomalies %}
+        <div class="d-flex flex-column gap-2">
+          {% for anom in analysis.anomalies %}
+            <div class="p-3 rounded-2 border" style="background-color: var(--lt-surface-code);">
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                <strong class="small">{{ anom.title }}</strong>
+                <span class="sev-badge sev-{{ anom.severity }}">{{ anom.severity }}</span>
+              </div>
+              <p class="small text-secondary mb-1">{{ anom.description }}</p>
+              {% if anom.start_time %}
+                <div class="font-mono text-muted" style="font-size: 0.75rem;">
+                  {{ anom.start_time | format_ts }}{% if anom.end_time %} &rarr; {{ anom.end_time | format_ts }}{% endif %}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No time gaps, error storms, or format anomalies detected.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if analysis.incident_sequences %}
+<section class="lt-card mb-4">
+  <div class="lt-card-header">
+    <div>
+      <h2 class="lt-card-title">Error Escalation Sequences</h2>
+      <div class="small text-muted">Precursor warnings and errors observed immediately before major failures</div>
+    </div>
+  </div>
+  <div class="row g-3">
+    {% for seq in analysis.incident_sequences %}
+      <div class="col-lg-6">
+        <div class="lt-sequence-chain h-100">
+          <div class="small fw-bold text-muted">
+            Escalation over {{ seq.lead_time_seconds | format_duration }} &rarr; Line {{ seq.failure_line }}
+          </div>
+          {% for pre in seq.precursors %}
+            <div class="lt-sequence-step">
+              <span class="sev-badge sev-{{ pre.level }}">{{ pre.level }}</span>
+              <div class="small">
+                <div class="font-mono text-muted" style="font-size: 0.74rem;">
+                  -{{ pre.seconds_before_failure }}s &middot; Line {{ pre.line_number }}
+                </div>
+                <div class="font-mono" style="font-size: 0.8rem;">{{ pre.message | truncate_text(125) }}</div>
+              </div>
+            </div>
+            <div class="lt-sequence-arrow">&darr;</div>
+          {% endfor %}
+          <div class="lt-sequence-step" style="border-color: var(--lt-crit-border); background-color: var(--lt-crit-bg);">
+            <span class="sev-badge sev-{{ seq.failure_level }}">{{ seq.failure_level }}</span>
+            <div class="small">
+              <div class="font-mono text-muted" style="font-size: 0.74rem;">
+                Line {{ seq.failure_line }} &middot; {{ seq.failure_timestamp | format_ts }}
+              </div>
+              <div class="font-mono fw-semibold" style="font-size: 0.8rem;">{{ seq.failure_message }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="lt-card mb-4">
+  <div class="lt-card-header">
+    <h2 class="lt-card-title">Incident Visualization (Matplotlib)</h2>
+    <a href="{{ url_for('reports.serve_chart', analysis_id=analysis.id) }}" target="_blank" class="small fw-semibold">
+      Open full image &rarr;
+    </a>
+  </div>
+  <div class="text-center">
+    <img
+      src="{{ url_for('reports.serve_chart', analysis_id=analysis.id) }}"
+      alt="Incident event timeline and repeated errors chart"
+      class="img-fluid rounded border"
+      style="max-height: 360px;"
+    />
+  </div>
+</section>
+
+<section
+  id="lt-log-explorer"
+  class="lt-card"
+  data-api-url="{{ url_for('analysis.api_analysis_logs', analysis_id=analysis.id) }}"
+  data-initial-page="{{ page }}"
+>
+  <div class="lt-card-header flex-wrap">
+    <div>
+      <h2 class="lt-card-title">Extracted Log Entries</h2>
+      <div id="lt-log-status" class="small text-muted">
+        Showing page {{ page }} of {{ total_pages }} ({{ "{:,}".format(total_matching) }} matching lines)
+      </div>
+    </div>
+
+    <form id="lt-log-filter-form" method="get" class="d-flex flex-wrap align-items-center gap-2">
+      <select id="lt-log-level" name="level" class="form-select form-select-sm" style="width: auto;">
+        <option value="ALL" {% if level_filter == 'ALL' %}selected{% endif %}>All Levels</option>
+        <option value="CRITICAL" {% if level_filter == 'CRITICAL' %}selected{% endif %}>CRITICAL</option>
+        <option value="ERROR" {% if level_filter == 'ERROR' %}selected{% endif %}>ERROR</option>
+        <option value="WARNING" {% if level_filter == 'WARNING' %}selected{% endif %}>WARNING</option>
+        <option value="INFO" {% if level_filter == 'INFO' %}selected{% endif %}>INFO</option>
+        <option value="DEBUG" {% if level_filter == 'DEBUG' %}selected{% endif %}>DEBUG</option>
+        <option value="UNKNOWN" {% if level_filter == 'UNKNOWN' %}selected{% endif %}>UNKNOWN</option>
+      </select>
+
+      <input
+        type="search"
+        id="lt-log-search"
+        name="q"
+        value="{{ search }}"
+        class="form-control form-control-sm"
+        style="width: 220px;"
+        placeholder="Search message or component..."
+      />
+
+      <label class="form-check-label small d-inline-flex align-items-center gap-1 ms-1">
+        <input
+          type="checkbox"
+          id="lt-log-unrecognized"
+          name="unrecognized"
+          value="1"
+          class="form-check-input m-0"
+          {% if only_unrecognized %}checked{% endif %}
+        />
+        Unrecognized only
+      </label>
+
+      <button type="submit" class="btn btn-lt-outline btn-sm">Filter</button>
+    </form>
+  </div>
+
+  <div class="table-responsive">
+    <table class="lt-table lt-log-table">
+      <thead>
+        <tr>
+          <th class="text-end">Line</th>
+          <th>Timestamp</th>
+          <th>Severity</th>
+          <th>Message</th>
+        </tr>
+      </thead>
+      <tbody id="lt-log-tbody">
+        {% if entries %}
+          {% for entry in entries %}
+            <tr class="{% if entry.is_multiline_continuation %}lt-log-row-cont{% elif not entry.is_recognized %}lt-log-row-unrec{% endif %}">
+              <td class="lt-line-num">{{ entry.line_number }}</td>
+              <td class="text-nowrap">{{ entry.timestamp_iso or entry.timestamp_raw or '—' }}</td>
+              <td>
+                <span class="sev-badge sev-{{ entry.level }}">{{ entry.level }}</span>
+                {% if not entry.is_recognized %}
+                  <span class="sev-badge sev-UNKNOWN ms-1">UNRECOGNIZED</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if entry.component %}<span class="text-muted">[{{ entry.component }}]</span> {% endif %}
+                {{ entry.message }}
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="4" class="text-center py-4 text-muted">No log lines match the active filter.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <div id="lt-log-pager" class="d-flex justify-content-end align-items-center gap-2 mt-3">
+    {% if page > 1 %}
+      <a href="{{ url_for('analysis.analysis_detail', analysis_id=analysis.id, level=level_filter, q=search, unrecognized=('1' if only_unrecognized else None), page=page-1) }}" class="btn btn-lt-outline btn-sm">Previous</a>
+    {% else %}
+      <button type="button" class="btn btn-lt-outline btn-sm" disabled>Previous</button>
+    {% endif %}
+    <span class="small text-muted px-2">Page {{ page }} / {{ total_pages }}</span>
+    {% if page < total_pages %}
+      <a href="{{ url_for('analysis.analysis_detail', analysis_id=analysis.id, level=level_filter, q=search, unrecognized=('1' if only_unrecognized else None), page=page+1) }}" class="btn btn-lt-outline btn-sm">Next</a>
+    {% else %}
+      <button type="button" class="btn btn-lt-outline btn-sm" disabled>Next</button>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

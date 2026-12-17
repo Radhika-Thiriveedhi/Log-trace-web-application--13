@@ -1,0 +1,29 @@
+<div class="lt-context-bar">
+  <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="sev-badge sev-{{ analysis.incident_severity }}">{{ analysis.incident_severity }}</span>
+      <span class="fw-bold">{{ analysis.original_filename }}</span>
+      <span class="small text-muted font-mono">
+        #{{ analysis.id }} &middot; {{ "{:,}".format(analysis.total_lines) }} lines &middot; {{ analysis.duration_seconds | format_duration }}
+      </span>
+    </div>
+    <nav class="lt-subnav" aria-label="Analysis views">
+      <a
+        href="{{ url_for('analysis.analysis_detail', analysis_id=analysis.id) }}"
+        class="lt-subnav-link {% if request.endpoint == 'analysis.analysis_detail' %}active{% endif %}"
+      >Overview &amp; Logs</a>
+      <a
+        href="{{ url_for('analysis.timeline_view', analysis_id=analysis.id) }}"
+        class="lt-subnav-link {% if request.endpoint == 'analysis.timeline_view' %}active{% endif %}"
+      >Incident Timeline</a>
+      <a
+        href="{{ url_for('analysis.errors_view', analysis_id=analysis.id) }}"
+        class="lt-subnav-link {% if request.endpoint == 'analysis.errors_view' %}active{% endif %}"
+      >Error Clusters ({{ analysis.critical_count + analysis.error_count }})</a>
+      <a
+        href="{{ url_for('reports.reports_hub', analysis_id=analysis.id) }}"
+        class="lt-subnav-link"
+      >Reports</a>
+    </nav>
+  </div>
+</div>
