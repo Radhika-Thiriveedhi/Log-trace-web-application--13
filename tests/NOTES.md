@@ -10,3 +10,4 @@
 - Verified `test/upload-json-error-on-empty-xhr` in `tests/test_upload.py`.
 - Verified `test/compare-identical-ids-warning` in `tests/test_templates_render.py`.
 - Verified `test/compare-two-distinct-analyses` in `tests/test_templates_render.py`.
+- Verified `test/history-delete-post-removes-record` in `tests/test_api_endpoints.py`.
