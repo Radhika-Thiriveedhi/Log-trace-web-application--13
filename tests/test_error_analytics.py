@@ -57,3 +57,9 @@ def test_clamp_log_line_limit_boundaries():
     assert clamp_log_line_limit("500000") == 200_000
     assert clamp_log_line_limit("2") == 10
     assert clamp_log_line_limit("invalid") == 1000
+
+
+
+def test_severity_rates_zero_lines_safe():
+    rates = compute_severity_rates({"total_lines": 0, "error_count": 0, "critical_count": 0})
+    assert rates["error_rate_pct"] == 0.0 and rates["critical_rate_pct"] == 0.0
