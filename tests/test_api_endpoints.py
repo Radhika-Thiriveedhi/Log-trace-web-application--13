@@ -30,3 +30,12 @@ def test_health_dashboard_history_and_samples_apis(client):
     assert client.get("/api/history?severity=CRITICAL").get_json()["total"] >= 1
     assert client.get(f"/api/analysis/{aid}/timeline").get_json()["count"] >= 1
     assert client.get(f"/api/analysis/{aid}/clusters").get_json()["cluster_count"] >= 1
+
+def test_summarize_runtime_diagnostics_reflects_uploads(app, client):
+    from app import summarize_runtime_diagnostics
+
+    with app.app_context():
+        before = summarize_runtime_diagnostics(app)['analyses_count']
+        _upload_sample(client)
+        after = summarize_runtime_diagnostics(app)['analyses_count']
+        assert after == before + 1
