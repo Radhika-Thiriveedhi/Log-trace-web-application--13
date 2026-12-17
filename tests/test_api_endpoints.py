@@ -45,3 +45,7 @@ def test_delete_analysis_removes_record_from_history(client):
     del_res = client.post(f'/history/{aid}/delete', follow_redirects=True)
     assert del_res.status_code == 200
     assert client.get(f'/analysis/{aid}').status_code == 404
+
+def test_delete_missing_analysis_flashes_warning(client):
+    res = client.post('/history/999999/delete', follow_redirects=True)
+    assert res.status_code == 200 and b'not found' in res.data
