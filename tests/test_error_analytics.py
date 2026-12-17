@@ -27,3 +27,18 @@ def test_compute_severity_rates_and_elevated_threshold():
     assert rates["critical_rate_pct"] == 10.0
     assert is_elevated_failure_rate(sample, threshold_pct=25.0) is True
     assert is_elevated_failure_rate({"total_lines": 100, "error_count": 1, "critical_count": 0}, threshold_pct=15.0) is False
+
+
+
+def test_cluster_metrics_and_severity_rates_apis(client):
+    aid = _upload_sample(client)
+    cm = client.get(f"/api/analysis/{aid}/cluster-metrics")
+    assert cm.status_code == 200 and cm.get_json()["cluster_count"] >= 1
+    sr = client.get(f"/api/analysis/{aid}/severity-rates")
+    assert sr.status_code == 200 and sr.get_json()["error_rate_pct"] > 0
+
+
+
+def test_error_analytics_apis_return_404_when_missing(client):
+    assert client.get("/api/analysis/999999/cluster-metrics").status_code == 404
+    assert client.get("/api/analysis/999999/severity-rates").status_code == 404
