@@ -49,3 +49,9 @@ def test_csv_and_pdf_exports_include_sandbox_and_nosniff(client):
     pdf_res = client.get(f'/reports/{aid}/pdf')
     assert pdf_res.status_code == 200
     assert pdf_res.headers.get('Content-Security-Policy') == 'sandbox'
+
+def test_config_auditor_flags_dev_secret_outside_testing():
+    from config import audit_environment_config
+
+    assert len(audit_environment_config({'TESTING': False, 'SECRET_KEY': 'dev'})) >= 1
+    assert audit_environment_config({'TESTING': True, 'SECRET_KEY': 'dev'}) == []
