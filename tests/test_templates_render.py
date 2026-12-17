@@ -50,3 +50,9 @@ def test_errors_view_supports_level_query_filter(client):
 
     aid = _upload_sample(client)
     assert client.get(f'/errors/{aid}?level=ERROR').status_code == 200
+
+def test_timeline_view_supports_warning_filter(client):
+    from tests.test_api_endpoints import _upload_sample
+
+    aid = _upload_sample(client)
+    assert client.get(f'/timeline/{aid}?level=WARNING').status_code == 200
