@@ -155,3 +155,7 @@ def test_empty_xhr_upload_returns_400_json(client):
 def test_whitespace_only_log_rejected(client):
     res = client.post('/upload', data={'logfile': (io.BytesIO(b'   \n\t  '), 'blank.log')}, follow_redirects=True)
     assert b'whitespace' in res.data.lower()
+
+def test_missing_file_returns_json_400_over_xhr(client):
+    res = client.post('/upload', data={}, headers={'X-Requested-With': 'XMLHttpRequest'})
+    assert res.status_code == 400 and res.get_json()['ok'] is False
