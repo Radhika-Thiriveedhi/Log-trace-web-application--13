@@ -65,3 +65,22 @@ def sanitize_csv_cell(value: Any) -> str:
     if text.startswith(CSV_FORMULA_PREFIXES):
         return f"'{text}"
     return text
+
+
+
+def clamp_int(value: Any, minimum: int, maximum: int, default: int) -> int:
+    """Safely parse and clamp an integer within [minimum, maximum]."""
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return default
+    return max(minimum, min(maximum, parsed))
+
+
+
+def safe_percentage(part: float, total: float) -> float:
+    """Compute bounded percentage [0.0, 100.0] safely without ZeroDivisionError."""
+    if not total or total <= 0:
+        return 0.0
+    ratio = (float(part) / float(total)) * 100.0
+    return round(max(0.0, min(100.0, ratio)), 2)
