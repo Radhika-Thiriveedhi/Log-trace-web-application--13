@@ -30,3 +30,10 @@ def test_csv_cell_neutralizes_all_formula_prefixes():
     assert sanitize_csv_cell("@SUM") == "'@SUM"
     assert sanitize_csv_cell("\tval") == "'\tval"
     assert sanitize_csv_cell("Normal line") == "Normal line"
+
+def test_csrf_enforced_when_flag_enabled(app, client):
+    app.config['WTF_CSRF_ENABLED'] = True
+    res = client.post('/history/1/delete')
+    assert res.status_code == 403
+    xhr = client.post('/history/1/delete', headers={'X-Requested-With': 'XMLHttpRequest'})
+    assert xhr.status_code == 403 and xhr.get_json()['ok'] is False
