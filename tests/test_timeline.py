@@ -109,3 +109,6 @@ def test_split_and_sort_separates_untimestamped():
     res = parse_log_lines(['2026-12-17 10:00:05 INFO a', 'plain line', '2026-12-17 10:00:01 INFO b'])
     ts, un = split_and_sort_entries(res['entries'])
     assert len(ts) == 2 and len(un) == 1 and ts[0]['message'] == 'b'
+
+def test_detect_time_gaps_empty_on_single_entry():
+    assert detect_time_gaps([]) == []
