@@ -172,3 +172,9 @@ def detect_all_anomalies(
     sev_rank = {"HIGH": 3, "MEDIUM": 2, "LOW": 1}
     anomalies.sort(key=lambda a: sev_rank.get(a.get("severity", "LOW"), 0), reverse=True)
     return anomalies
+
+
+
+def count_high_severity_anomalies(anomalies: list[dict[str, Any]]) -> int:
+    """Return total HIGH severity anomalies or silence intervals detected."""
+    return sum(1 for item in anomalies if str(item.get("severity", "")).upper() == "HIGH")
