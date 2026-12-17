@@ -66,7 +66,14 @@
     }
 
     if (selectedBox) {
-      selectedBox.innerHTML = `<strong>Ready:</strong> ${file.name} <span class="text-muted">(${formatSize(file.size)})</span>`;
+      selectedBox.replaceChildren();
+      const strong = document.createElement("strong");
+      strong.textContent = "Ready: ";
+      const nameNode = document.createTextNode(`${file.name} `);
+      const sizeSpan = document.createElement("span");
+      sizeSpan.className = "text-muted";
+      sizeSpan.textContent = `(${formatSize(file.size)})`;
+      selectedBox.append(strong, nameNode, sizeSpan);
       selectedBox.classList.remove("d-none");
     }
     return true;
