@@ -9,6 +9,7 @@ from flask import (
     Blueprint,
     abort,
     current_app,
+    jsonify,
     render_template,
     request,
     send_file,
@@ -131,3 +132,24 @@ def serve_chart(analysis_id: int):
     update_chart_filename(analysis_id, generated_name)
     chart_path = resolve_safe_path(reports_dir, generated_name)
     return _send_bytes_file(chart_path, mimetype="image/png")
+
+
+
+@report_bp.route("/api/reports/summary")
+def api_reports_summary():
+    """Return summarized post-mortem inventory over JSON."""
+    items = list_analyses(limit=50)
+    return jsonify(
+        {
+            "count": len(items),
+            "analyses": [
+                {
+                    "id": a["id"],
+                    "filename": a["original_filename"],
+                    "severity": a["incident_severity"],
+                    "has_chart": bool(a.get("chart_filename")),
+                }
+                for a in items
+            ],
+        }
+    )
