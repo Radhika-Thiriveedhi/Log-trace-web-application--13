@@ -87,3 +87,9 @@ def test_api_history_unmatched_query_returns_zero(client):
 def test_api_analysis_logs_and_summary_missing_404(client):
     assert client.get('/api/analysis/999999/logs').status_code == 404
     assert client.get('/api/analysis/999999/summary').status_code == 404
+
+def test_delete_analysis_record_returns_none_for_unknown(app):
+    from models.analysis_model import delete_analysis_record
+
+    with app.app_context():
+        assert delete_analysis_record(999999) is None
