@@ -93,9 +93,8 @@ def download_pdf(analysis_id: int):
 def download_csv(analysis_id: int):
     """Generate and stream parsed entries or grouped errors as CSV."""
     analysis = _require_analysis(analysis_id)
-    export_type = request.args.get("type", "entries").strip().lower()
-    if export_type not in ("entries", "groups"):
-        export_type = "entries"
+    raw_type = (request.args.get("type") or "entries").strip().lower()
+    export_type = raw_type if raw_type in ("entries", "groups") else "entries"
 
     entries = (
         get_all_entries_for_export(analysis_id)
