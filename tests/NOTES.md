@@ -19,3 +19,4 @@
 - Verified `test/analysis-timeline-filter-critical` in `tests/test_api_endpoints.py`.
 - Verified `test/errors-view-level-filter` in `tests/test_templates_render.py`.
 - Verified `test/timeline-view-level-filter` in `tests/test_templates_render.py`.
+- Verified `test/error-404-renders-custom-page` in `tests/test_templates_render.py`.
