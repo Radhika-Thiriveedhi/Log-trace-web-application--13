@@ -138,3 +138,24 @@ def api_analysis_summary(analysis_id: int):
             "anomalies": analysis.get("anomalies", []),
         }
     )
+
+
+
+@analysis_bp.route("/api/analysis/<int:analysis_id>/timeline")
+def api_analysis_timeline(analysis_id: int):
+    """Return reconstructed chronological timeline milestones over JSON."""
+    analysis = _require_analysis(analysis_id)
+    level = request.args.get("level", "ALL").strip().upper()
+    events = analysis.get("timeline", [])
+    if level != "ALL":
+        events = [e for e in events if e.get("level") == level or e.get("kind") == "MILESTONE"]
+    return jsonify({"analysis_id": analysis_id, "count": len(events), "events": events})
+
+
+
+@analysis_bp.route("/api/analysis/<int:analysis_id>/clusters")
+def api_analysis_clusters(analysis_id: int):
+    """Return grouped repeated error and warning fault clusters over JSON."""
+    analysis = _require_analysis(analysis_id)
+    groups = analysis.get("event_groups", [])
+    return jsonify({"analysis_id": analysis_id, "cluster_count": len(groups), "clusters": groups})
