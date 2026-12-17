@@ -184,4 +184,5 @@ def api_severity_rates(analysis_id: int):
     rates = compute_severity_rates(analysis)
     rates["analysis_id"] = analysis_id
     rates["elevated_failure"] = is_elevated_failure_rate(analysis)
+    rates["filename"] = analysis.get("original_filename")
     return jsonify(rates)
