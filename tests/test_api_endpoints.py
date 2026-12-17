@@ -79,3 +79,7 @@ def test_missing_report_downloads_return_404(client):
     assert client.get('/reports/999999/pdf').status_code == 404
     assert client.get('/reports/999999/csv').status_code == 404
     assert client.get('/reports/999999/chart').status_code == 404
+
+def test_api_history_unmatched_query_returns_zero(client):
+    res = client.get('/api/history?q=NoSuchLogFileXYZ')
+    assert res.status_code == 200 and res.get_json()['total'] == 0
