@@ -3,3 +3,4 @@
 - Verified `test/security-csrf-enforcement-when-enabled` in `tests/test_security_hardening.py`.
 - Verified `test/security-report-export-sandbox-header` in `tests/test_security_hardening.py`.
 - Verified `test/app-runtime-diagnostics-counter` in `tests/test_api_endpoints.py`.
+- Verified `test/config-auditor-flags-weak-secret` in `tests/test_security_hardening.py`.
