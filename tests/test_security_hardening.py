@@ -37,3 +37,15 @@ def test_csrf_enforced_when_flag_enabled(app, client):
     assert res.status_code == 403
     xhr = client.post('/history/1/delete', headers={'X-Requested-With': 'XMLHttpRequest'})
     assert xhr.status_code == 403 and xhr.get_json()['ok'] is False
+
+def test_csv_and_pdf_exports_include_sandbox_and_nosniff(client):
+    from tests.test_api_endpoints import _upload_sample
+
+    aid = _upload_sample(client)
+    csv_res = client.get(f'/reports/{aid}/csv')
+    assert csv_res.status_code == 200
+    assert csv_res.headers.get('X-Content-Type-Options') == 'nosniff'
+    assert csv_res.headers.get('Content-Security-Policy') == 'sandbox'
+    pdf_res = client.get(f'/reports/{aid}/pdf')
+    assert pdf_res.status_code == 200
+    assert pdf_res.headers.get('Content-Security-Policy') == 'sandbox'
