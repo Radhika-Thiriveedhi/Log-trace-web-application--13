@@ -69,3 +69,8 @@ def test_analysis_api_summary_matches_ingested_levels(client):
     aid = _upload_sample(client)
     res = client.get(f'/api/analysis/{aid}/summary')
     assert res.status_code == 200 and res.get_json()['counts']['ERROR'] == 3
+
+def test_analysis_timeline_api_filters_critical_plus_milestones(client):
+    aid = _upload_sample(client)
+    res = client.get(f'/api/analysis/{aid}/timeline?level=CRITICAL')
+    assert res.status_code == 200 and res.get_json()['count'] >= 1
