@@ -53,3 +53,11 @@ Open `http://127.0.0.1:5000` in your browser. You can upload any `.log`/`.txt` f
 ```bash
 pytest -v
 ```
+
+
+## Architecture, API & Security Documentation
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [JSON API Reference](docs/API_REFERENCE.md)
+- [Security Controls](docs/SECURITY.md)
+- [Testing & Verification](docs/TESTING.md)
+- Run `python scripts/check_quality.py` and `python scripts/verify_platform.py` before deployment.
