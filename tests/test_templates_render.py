@@ -44,3 +44,9 @@ def test_compare_two_distinct_analyses_renders_diff(client):
     a2 = _upload_sample(client)
     res = client.get(f'/compare?baseline={a1}&target={a2}')
     assert res.status_code == 200
+
+def test_errors_view_supports_level_query_filter(client):
+    from tests.test_api_endpoints import _upload_sample
+
+    aid = _upload_sample(client)
+    assert client.get(f'/errors/{aid}?level=ERROR').status_code == 200
