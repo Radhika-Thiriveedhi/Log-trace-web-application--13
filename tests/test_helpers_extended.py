@@ -46,3 +46,7 @@ def test_validate_time_gap_threshold_bounds():
 def test_clamp_int_handles_lower_bound_and_none():
     assert clamp_int(-10, 1, 50, 5) == 1
     assert clamp_int(None, 1, 50, 5) == 5
+
+def test_truncate_text_ellipsis_on_overflow():
+    out = truncate_text('A' * 30, max_len=10)
+    assert out.endswith('…') and len(out) <= 10
