@@ -56,3 +56,19 @@ class TestingConfig(Config):
     TESTING = True
     WTF_CSRF_ENABLED = False
     DEBUG = False
+
+
+
+def audit_environment_config(mapping: dict) -> list[str]:
+    """Audit Flask runtime flags outside TESTING mode and report unsafe defaults."""
+    if mapping.get("TESTING"):
+        return []
+    warnings: list[str] = []
+    secret = str(mapping.get("SECRET_KEY") or "")
+    if len(secret) < 24 or "dev" in secret.lower():
+        warnings.append("SECRET_KEY appears weak or relies on a development fallback.")
+    if mapping.get("WTF_CSRF_ENABLED") is False:
+        warnings.append("WTF_CSRF_ENABLED is disabled outside test environments.")
+    if not mapping.get("SESSION_COOKIE_HTTPONLY", True):
+        warnings.append("SESSION_COOKIE_HTTPONLY should remain enabled.")
+    return warnings
