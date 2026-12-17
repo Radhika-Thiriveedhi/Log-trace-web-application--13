@@ -347,3 +347,14 @@ def delete_analysis_record(
         meta = dict(row)
         conn.execute("DELETE FROM analyses WHERE id = ?", (analysis_id,))
     return meta
+
+
+
+def get_analysis_or_404(analysis_id: int) -> dict[str, Any]:
+    """Fetch an analyzed log record or abort with HTTP 404."""
+    from flask import abort
+
+    item = get_analysis(analysis_id)
+    if item is None:
+        abort(404)
+    return item
