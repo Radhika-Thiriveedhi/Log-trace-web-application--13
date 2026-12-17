@@ -27,7 +27,9 @@
       const msg = form.getAttribute("data-confirm") || "Are you sure?";
       if (!window.confirm(msg)) {
         event.preventDefault();
+        return;
       }
+      form.dataset.confirmed = "1";
     });
   });
 
@@ -60,6 +62,7 @@
     });
 
     if (statusEl) {
+      statusEl.setAttribute("aria-live", "polite");
       statusEl.textContent = "Loading entries...";
     }
 
