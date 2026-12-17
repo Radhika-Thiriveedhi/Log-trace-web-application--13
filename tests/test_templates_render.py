@@ -60,3 +60,9 @@ def test_timeline_view_supports_warning_filter(client):
 def test_unknown_url_renders_404_template(client):
     res = client.get('/no-such-logtrace-route')
     assert res.status_code == 404 and b'404' in res.data
+
+def test_history_page_filters_by_query_and_page(client):
+    from tests.test_api_endpoints import _upload_sample
+
+    _upload_sample(client)
+    assert client.get('/history?q=sample&severity=CRITICAL&page=1').status_code == 200
