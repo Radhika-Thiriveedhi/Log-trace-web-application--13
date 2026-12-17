@@ -49,3 +49,8 @@ def test_delete_analysis_removes_record_from_history(client):
 def test_delete_missing_analysis_flashes_warning(client):
     res = client.post('/history/999999/delete', follow_redirects=True)
     assert res.status_code == 200 and b'not found' in res.data
+
+def test_csv_groups_export_streams_cluster_rows(client):
+    aid = _upload_sample(client)
+    res = client.get(f'/reports/{aid}/csv?type=groups')
+    assert res.status_code == 200 and b'Normalized Signature' in res.data
