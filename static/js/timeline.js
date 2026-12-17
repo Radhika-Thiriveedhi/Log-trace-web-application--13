@@ -110,8 +110,13 @@
           return;
         }
         const b = found.bucket;
-        tooltip.innerHTML =
-          `<strong>${b.label}</strong> &middot; CRIT ${b.CRITICAL || 0} &middot; ERR ${b.ERROR || 0} &middot; WARN ${b.WARNING || 0} &middot; INFO ${b.INFO || 0}`;
+        tooltip.replaceChildren();
+        const strong = document.createElement("strong");
+        strong.textContent = b.label || "";
+        const statsText = document.createTextNode(
+          ` · CRIT ${b.CRITICAL || 0} · ERR ${b.ERROR || 0} · WARN ${b.WARNING || 0} · INFO ${b.INFO || 0}`
+        );
+        tooltip.append(strong, statsText);
         tooltip.style.display = "block";
         tooltip.style.left = `${Math.min(rect.width - 210, Math.max(8, mx - 80))}px`;
         tooltip.style.top = "8px";
