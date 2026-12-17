@@ -5,3 +5,4 @@
 - Verified `test/app-runtime-diagnostics-counter` in `tests/test_api_endpoints.py`.
 - Verified `test/config-auditor-flags-weak-secret` in `tests/test_security_hardening.py`.
 - Verified `test/config-auditor-flags-disabled-csrf` in `tests/test_security_hardening.py`.
+- Verified `test/upload-sample-unknown-rejected` in `tests/test_upload.py`.
