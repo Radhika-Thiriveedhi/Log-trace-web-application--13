@@ -186,3 +186,10 @@ def api_history_filter():
             ],
         }
     )
+
+
+
+@main_bp.route("/api/samples")
+def api_sample_catalog():
+    """Return built-in sample log metadata for UI or automation discovery."""
+    return jsonify({"count": len(SAMPLE_CATALOG), "samples": SAMPLE_CATALOG})
