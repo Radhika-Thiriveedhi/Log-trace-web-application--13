@@ -50,3 +50,10 @@ def test_sample_filename_validator_blocks_traversal():
     assert is_safe_sample_filename("../secret.log") is False
     assert is_safe_sample_filename("bad/path.log") is False
     assert is_safe_sample_filename("not-a-log.txt") is False
+
+
+
+def test_clamp_log_line_limit_boundaries():
+    assert clamp_log_line_limit("500000") == 200_000
+    assert clamp_log_line_limit("2") == 10
+    assert clamp_log_line_limit("invalid") == 1000
