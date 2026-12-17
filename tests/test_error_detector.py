@@ -58,3 +58,8 @@ def test_detect_level_info_default():
     res = detect_level_and_component('2026-12-17 10:00:00 INFO [worker] Ready')
     assert res.level == 'INFO'
     assert detect_level_and_component('[worker] Unclassified output').level == 'UNKNOWN'
+
+def test_count_critical_and_error_ignores_warnings():
+    from analyzer.error_detector import count_critical_and_error
+
+    assert count_critical_and_error([{'level': 'CRITICAL', 'count': 2}, {'level': 'WARNING', 'count': 5}, {'level': 'ERROR', 'count': 3}]) == 5
