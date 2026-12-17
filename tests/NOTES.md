@@ -39,3 +39,4 @@
 - Verified `test/upload-no-file-selected` in `tests/test_upload.py`.
 - Verified `test/reports-missing-pdf-404` in `tests/test_api_endpoints.py`.
 - Verified `test/history-search-filter-page` in `tests/test_templates_render.py`.
+- Verified `test/api-history-severity-empty` in `tests/test_api_endpoints.py`.
