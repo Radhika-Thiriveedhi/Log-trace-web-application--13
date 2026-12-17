@@ -56,3 +56,7 @@ def test_timeline_view_supports_warning_filter(client):
 
     aid = _upload_sample(client)
     assert client.get(f'/timeline/{aid}?level=WARNING').status_code == 200
+
+def test_unknown_url_renders_404_template(client):
+    res = client.get('/no-such-logtrace-route')
+    assert res.status_code == 404 and b'404' in res.data
