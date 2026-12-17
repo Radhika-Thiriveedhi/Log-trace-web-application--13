@@ -56,15 +56,23 @@ def reports_hub():
 
 
 def _send_bytes_file(path: Path, mimetype: str, download_name: str | None = None, as_attachment: bool = False):
-    """Stream file contents from memory so Windows never keeps file locks open."""
+    """Stream file contents from memory with strict download isolation headers."""
+    from flask import make_response
+
     payload = io.BytesIO(path.read_bytes())
     payload.seek(0)
-    return send_file(
-        payload,
-        mimetype=mimetype,
-        as_attachment=as_attachment,
-        download_name=download_name,
+    resp = make_response(
+        send_file(
+            payload,
+            mimetype=mimetype,
+            as_attachment=as_attachment,
+            download_name=download_name,
+        )
     )
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    if as_attachment:
+        resp.headers["Content-Security-Policy"] = "sandbox"
+    return resp
 
 
 @report_bp.route("/reports/<int:analysis_id>/pdf")
@@ -85,9 +93,8 @@ def download_pdf(analysis_id: int):
 def download_csv(analysis_id: int):
     """Generate and stream parsed entries or grouped errors as CSV."""
     analysis = _require_analysis(analysis_id)
-    export_type = request.args.get("type", "entries").strip().lower()
-    if export_type not in ("entries", "groups"):
-        export_type = "entries"
+    raw_type = (request.args.get("type") or "entries").strip().lower()
+    export_type = raw_type if raw_type in ("entries", "groups") else "entries"
 
     entries = (
         get_all_entries_for_export(analysis_id)
