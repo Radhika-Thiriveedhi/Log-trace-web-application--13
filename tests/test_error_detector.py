@@ -63,3 +63,7 @@ def test_count_critical_and_error_ignores_warnings():
     from analyzer.error_detector import count_critical_and_error
 
     assert count_critical_and_error([{'level': 'CRITICAL', 'count': 2}, {'level': 'WARNING', 'count': 5}, {'level': 'ERROR', 'count': 3}]) == 5
+
+def test_detect_level_kv_warning_line():
+    res = detect_level_and_component('level=warning service=cache msg="eviction high"')
+    assert res.level == 'WARNING'
