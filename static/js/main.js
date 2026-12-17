@@ -60,6 +60,7 @@
     });
 
     if (statusEl) {
+      statusEl.setAttribute("aria-live", "polite");
       statusEl.textContent = "Loading entries...";
     }
 
