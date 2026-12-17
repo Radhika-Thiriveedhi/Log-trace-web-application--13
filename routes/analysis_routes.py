@@ -171,4 +171,5 @@ def api_cluster_metrics(analysis_id: int):
     payload = summarize_error_clusters(groups)
     payload["analysis_id"] = analysis_id
     payload["dominant_cluster"] = has_dominant_error_cluster(groups)
+    payload["severity"] = analysis.get("incident_severity")
     return jsonify(payload)
