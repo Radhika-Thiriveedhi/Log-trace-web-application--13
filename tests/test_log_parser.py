@@ -60,3 +60,9 @@ def test_normalize_message_masks_dynamic_tokens():
     msg_a = "Connection timeout for request 9f8c7a6b-1122-44aa-9988-112233445566 from 10.0.1.45:8080 after 5000ms"
     msg_b = "Connection timeout for request 2a1b3c4d-5566-47aa-8899-aabbccddeeff from 192.168.4.12:9000 after 5120ms"
     assert normalize_message(msg_a) == normalize_message(msg_b)
+
+def test_parse_log_lines_keeps_unrecognized_output():
+    from analyzer.log_parser import parse_log_lines
+
+    res = parse_log_lines(['random nonstandard stdout text without timestamp'])
+    assert len(res['entries']) == 1 and res['entries'][0]['is_recognized'] is False
