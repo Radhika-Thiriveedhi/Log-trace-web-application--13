@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 from typing import Iterable
 
 from werkzeug.datastructures import FileStorage
@@ -120,3 +121,17 @@ def validate_time_gap_threshold(raw_value: str | int | None, default: int = 60) 
     except ValueError:
         return default
     return max(5, min(parsed, 86400))
+
+
+
+def is_safe_redirect_url(target: str | None) -> bool:
+    """Allow only internal relative paths without scheme, netloc, or control chars."""
+    if not target or not isinstance(target, str):
+        return False
+    cleaned = target.strip()
+    if not cleaned.startswith("/") or cleaned.startswith("//") or "\\" in cleaned:
+        return False
+    if any(ord(ch) < 32 for ch in cleaned):
+        return False
+    parsed = urlsplit(cleaned)
+    return parsed.scheme == "" and parsed.netloc == ""
