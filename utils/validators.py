@@ -153,3 +153,13 @@ def is_safe_sample_filename(name: str | None) -> bool:
     if not name or not isinstance(name, str):
         return False
     return "/" not in name and "\\" not in name and ".." not in name and name.endswith(".log")
+
+
+
+def clamp_log_line_limit(raw_limit, minimum: int = 10, maximum: int = 200_000, default: int = 1000) -> int:
+    """Clamp line inspection limit between safe minimum and maximum thresholds."""
+    try:
+        parsed = int(raw_limit)
+    except (TypeError, ValueError):
+        return default
+    return max(minimum, min(maximum, parsed))
