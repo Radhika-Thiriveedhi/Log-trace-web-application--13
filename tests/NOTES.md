@@ -25,3 +25,4 @@
 - Verified `test/error-detector-http-status-codes` in `tests/test_error_detector.py`.
 - Verified `test/error-detector-warning-low-severity` in `tests/test_error_detector.py`.
 - Verified `test/parser-preserves-unrecognized-lines` in `tests/test_log_parser.py`.
+- Verified `test/parser-empty-lines-ignored-cleanly` in `tests/test_log_parser.py`.
