@@ -23,3 +23,10 @@ def test_clamp_safe_percentage_and_page_bounds():
     assert validate_page_bounds("0") == 1
     assert validate_page_bounds("abc") == 1
     assert validate_page_bounds("50000") == 10000
+
+def test_format_display_timestamp_handles_invalid_and_none():
+    from utils.helpers import format_display_timestamp
+
+    assert format_display_timestamp(None) == '—'
+    assert format_display_timestamp('not-a-date') == 'not-a-date'
+    assert format_display_timestamp('2026-12-17T08:00:00Z') == '2026-12-17 08:00:00'
