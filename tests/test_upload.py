@@ -151,3 +151,7 @@ def test_builtin_sample_checkout_outage_analyzes(client):
 def test_empty_xhr_upload_returns_400_json(client):
     res = client.post('/upload', data={'logfile': (io.BytesIO(b''), 'empty.log')}, headers={'X-Requested-With': 'XMLHttpRequest'})
     assert res.status_code == 400 and res.get_json()['ok'] is False
+
+def test_whitespace_only_log_rejected(client):
+    res = client.post('/upload', data={'logfile': (io.BytesIO(b'   \n\t  '), 'blank.log')}, follow_redirects=True)
+    assert b'whitespace' in res.data.lower()
