@@ -30,3 +30,4 @@
 - Verified `test/anomaly-detector-small-sample-clean` in `tests/test_timeline.py`.
 - Verified `test/analyzer-count-critical-error` in `tests/test_error_detector.py`.
 - Verified `test/anomaly-high-severity-counter` in `tests/test_timeline.py`.
+- Verified `test/validators-threshold-clamping` in `tests/test_helpers_extended.py`.

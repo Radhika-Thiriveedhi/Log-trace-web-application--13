@@ -36,3 +36,9 @@ def test_delete_managed_file_ignores_missing_cleanly(tmp_path):
 
     assert delete_managed_file(tmp_path, None) is False
     assert delete_managed_file(tmp_path, 'missing.log') is False
+
+def test_validate_time_gap_threshold_bounds():
+    from utils.validators import validate_time_gap_threshold
+
+    assert validate_time_gap_threshold('bad', default=60) == 60
+    assert validate_time_gap_threshold('999999', default=60) <= 86400
