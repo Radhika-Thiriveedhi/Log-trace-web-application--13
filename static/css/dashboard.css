@@ -148,3 +148,11 @@
   font-weight: 700;
   margin-bottom: 0.55rem;
 }
+
+
+@media (max-width: 767.98px) {
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
