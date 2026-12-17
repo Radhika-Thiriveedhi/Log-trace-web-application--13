@@ -14,3 +14,19 @@ def test_security_headers_attached_on_health_and_pages(client):
         assert res.headers.get("X-Frame-Options") == "SAMEORIGIN"
         assert "Permissions-Policy" in res.headers
         assert res.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_redirect_url_blocks_external_and_control_targets():
+    assert is_safe_redirect_url("/history") is True
+    assert is_safe_redirect_url("//evil.example") is False
+    assert is_safe_redirect_url("https://evil.example/cb") is False
+    assert is_safe_redirect_url("/bad\r\npath") is False
+
+
+def test_csv_cell_neutralizes_all_formula_prefixes():
+    assert sanitize_csv_cell("=CMD()") == "'=CMD()"
+    assert sanitize_csv_cell("+1+2") == "'+1+2"
+    assert sanitize_csv_cell("-5") == "'-5"
+    assert sanitize_csv_cell("@SUM") == "'@SUM"
+    assert sanitize_csv_cell("\tval") == "'\tval"
+    assert sanitize_csv_cell("Normal line") == "Normal line"
