@@ -106,3 +106,18 @@ app = create_app()
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=True)
+
+
+
+def summarize_runtime_diagnostics(flask_app: Flask | None = None) -> dict:
+    """Summarize stored analyses count and sample log readiness inside app context."""
+    from models.analysis_model import count_analyses
+
+    target = flask_app or app
+    samples_dir = target.config.get("SAMPLE_LOGS_FOLDER")
+    samples = list(samples_dir.glob("*.log")) if samples_dir and samples_dir.exists() else []
+    return {
+        "app_name": target.config.get("APP_NAME", "LogTrace"),
+        "analyses_count": count_analyses(),
+        "sample_logs_count": len(samples),
+    }
