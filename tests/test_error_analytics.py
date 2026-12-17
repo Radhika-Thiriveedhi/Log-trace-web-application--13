@@ -36,3 +36,9 @@ def test_cluster_metrics_and_severity_rates_apis(client):
     assert cm.status_code == 200 and cm.get_json()["cluster_count"] >= 1
     sr = client.get(f"/api/analysis/{aid}/severity-rates")
     assert sr.status_code == 200 and sr.get_json()["error_rate_pct"] > 0
+
+
+
+def test_error_analytics_apis_return_404_when_missing(client):
+    assert client.get("/api/analysis/999999/cluster-metrics").status_code == 404
+    assert client.get("/api/analysis/999999/severity-rates").status_code == 404
