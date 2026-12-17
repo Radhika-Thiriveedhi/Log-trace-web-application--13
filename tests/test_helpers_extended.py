@@ -42,3 +42,7 @@ def test_validate_time_gap_threshold_bounds():
 
     assert validate_time_gap_threshold('bad', default=60) == 60
     assert validate_time_gap_threshold('999999', default=60) <= 86400
+
+def test_clamp_int_handles_lower_bound_and_none():
+    assert clamp_int(-10, 1, 50, 5) == 1
+    assert clamp_int(None, 1, 50, 5) == 5

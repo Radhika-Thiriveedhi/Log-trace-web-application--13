@@ -32,3 +32,4 @@
 - Verified `test/anomaly-high-severity-counter` in `tests/test_timeline.py`.
 - Verified `test/validators-threshold-clamping` in `tests/test_helpers_extended.py`.
 - Verified `test/validators-redirect-backslash-and-scheme` in `tests/test_security_hardening.py`.
+- Verified `test/helpers-clamp-lower-bound` in `tests/test_helpers_extended.py`.
