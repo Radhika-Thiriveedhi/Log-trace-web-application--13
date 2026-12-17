@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, url_for
 
 from analyzer.incident_analyzer import compare_analyses
 from models.analysis_model import (
@@ -138,3 +138,11 @@ def compare():
         comparison=comparison,
         error_msg=error_msg,
     )
+
+
+
+@main_bp.route("/health")
+def health_check():
+    """Return service health and database availability probe."""
+    total = count_analyses()
+    return jsonify({"status": "ok", "app": "LogTrace", "analyses_count": total})
