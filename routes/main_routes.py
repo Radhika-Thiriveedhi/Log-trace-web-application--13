@@ -146,3 +146,18 @@ def health_check():
     """Return service health and database availability probe."""
     total = count_analyses()
     return jsonify({"status": "ok", "app": "LogTrace", "analyses_count": total})
+
+
+
+@main_bp.route("/api/dashboard/summary")
+def api_dashboard_summary():
+    """Return aggregate operational dashboard metrics over JSON."""
+    metrics = get_dashboard_metrics()
+    return jsonify(
+        {
+            "total_analyses": metrics.get("total_analyses", 0),
+            "critical_incidents": metrics.get("critical_incidents", 0),
+            "total_errors": metrics.get("total_errors", 0),
+            "recent_count": len(metrics.get("recent_analyses", [])),
+        }
+    )
