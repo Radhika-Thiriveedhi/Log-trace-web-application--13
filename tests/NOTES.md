@@ -11,3 +11,4 @@
 - Verified `test/compare-identical-ids-warning` in `tests/test_templates_render.py`.
 - Verified `test/compare-two-distinct-analyses` in `tests/test_templates_render.py`.
 - Verified `test/history-delete-post-removes-record` in `tests/test_api_endpoints.py`.
+- Verified `test/history-delete-missing-id-redirects` in `tests/test_api_endpoints.py`.
