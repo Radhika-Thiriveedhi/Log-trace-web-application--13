@@ -391,3 +391,10 @@ def compute_severity_rates(analysis: dict[str, Any]) -> dict[str, float]:
         "critical_rate_pct": round((crit_cnt / total) * 100.0, 2),
         "warning_rate_pct": round((warn_cnt / total) * 100.0, 2),
     }
+
+
+
+def is_elevated_failure_rate(analysis: dict[str, Any], threshold_pct: float = 15.0) -> bool:
+    """Return True when combined CRITICAL+ERROR line ratio exceeds threshold_pct."""
+    rates = compute_severity_rates(analysis)
+    return (rates["error_rate_pct"] + rates["critical_rate_pct"]) >= float(threshold_pct)
