@@ -33,3 +33,6 @@ instance/*.sqlite3
 # Local env files
 .env
 .env.local
+
+coverage.xml
+.coverage.*
