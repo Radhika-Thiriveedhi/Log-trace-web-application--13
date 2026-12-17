@@ -49,3 +49,7 @@ def test_identify_root_cause_clues_surfaces_db_pool_hypothesis():
     assert len(clues) >= 1
     assert clues[0]["category"] == "Database & Connection Pool"
     assert "Possible" in clues[0]["title"]
+
+def test_detect_http_status_500_maps_to_error():
+    res = detect_level_and_component('"GET /pay HTTP/1.1" 503 128')
+    assert res.level == 'ERROR'
