@@ -74,3 +74,8 @@ def test_analysis_timeline_api_filters_critical_plus_milestones(client):
     aid = _upload_sample(client)
     res = client.get(f'/api/analysis/{aid}/timeline?level=CRITICAL')
     assert res.status_code == 200 and res.get_json()['count'] >= 1
+
+def test_missing_report_downloads_return_404(client):
+    assert client.get('/reports/999999/pdf').status_code == 404
+    assert client.get('/reports/999999/csv').status_code == 404
+    assert client.get('/reports/999999/chart').status_code == 404
