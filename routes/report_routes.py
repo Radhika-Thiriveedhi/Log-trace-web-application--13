@@ -22,19 +22,13 @@ from analyzer.report_generator import (
 from models.analysis_model import (
     get_all_entries_for_export,
     get_analysis,
+    get_analysis_or_404 as _require_analysis,
     list_analyses,
     update_chart_filename,
 )
 from utils.file_handler import resolve_safe_path
 
 report_bp = Blueprint("reports", __name__)
-
-
-def _require_analysis(analysis_id: int) -> dict:
-    analysis = get_analysis(analysis_id)
-    if analysis is None:
-        abort(404)
-    return analysis
 
 
 @report_bp.route("/reports")
