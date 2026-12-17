@@ -28,3 +28,4 @@
 - Verified `test/parser-empty-lines-ignored-cleanly` in `tests/test_log_parser.py`.
 - Verified `test/timeline-split-and-sort-chronological` in `tests/test_timeline.py`.
 - Verified `test/anomaly-detector-small-sample-clean` in `tests/test_timeline.py`.
+- Verified `test/analyzer-count-critical-error` in `tests/test_error_detector.py`.
