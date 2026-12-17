@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from flask import Blueprint, current_app, jsonify, render_template, request
 
+from analyzer.event_grouper import has_dominant_error_cluster, summarize_error_clusters
 from models.analysis_model import get_analysis_or_404 as _require_analysis, query_log_entries
 
 analysis_bp = Blueprint("analysis", __name__)
@@ -159,3 +160,16 @@ def api_analysis_clusters(analysis_id: int):
     analysis = _require_analysis(analysis_id)
     groups = analysis.get("event_groups", [])
     return jsonify({"analysis_id": analysis_id, "cluster_count": len(groups), "clusters": groups})
+
+
+
+@analysis_bp.route("/api/analysis/<int:analysis_id>/cluster-metrics")
+def api_cluster_metrics(analysis_id: int):
+    """Return cluster repetition concentration metrics over JSON."""
+    analysis = _require_analysis(analysis_id)
+    groups = analysis.get("event_groups", [])
+    payload = summarize_error_clusters(groups)
+    payload["analysis_id"] = analysis_id
+    payload["dominant_cluster"] = has_dominant_error_cluster(groups)
+    payload["severity"] = analysis.get("incident_severity")
+    return jsonify(payload)
