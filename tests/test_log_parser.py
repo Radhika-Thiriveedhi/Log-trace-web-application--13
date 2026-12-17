@@ -66,3 +66,9 @@ def test_parse_log_lines_keeps_unrecognized_output():
 
     res = parse_log_lines(['random nonstandard stdout text without timestamp'])
     assert len(res['entries']) == 1 and res['entries'][0]['is_recognized'] is False
+
+def test_parse_log_lines_handles_blank_lines():
+    from analyzer.log_parser import parse_log_lines
+
+    res = parse_log_lines(['', '   '])
+    assert len(res['entries']) == 0
