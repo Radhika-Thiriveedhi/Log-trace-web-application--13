@@ -37,3 +37,4 @@
 - Verified `test/helpers-safe-percentage-cap` in `tests/test_helpers_extended.py`.
 - Verified `test/upload-whitespace-only-rejected` in `tests/test_upload.py`.
 - Verified `test/upload-no-file-selected` in `tests/test_upload.py`.
+- Verified `test/reports-missing-pdf-404` in `tests/test_api_endpoints.py`.
