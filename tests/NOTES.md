@@ -13,3 +13,4 @@
 - Verified `test/history-delete-post-removes-record` in `tests/test_api_endpoints.py`.
 - Verified `test/history-delete-missing-id-redirects` in `tests/test_api_endpoints.py`.
 - Verified `test/reports-csv-groups-export` in `tests/test_api_endpoints.py`.
+- Verified `test/reports-chart-endpoint-serves-png` in `tests/test_api_endpoints.py`.
