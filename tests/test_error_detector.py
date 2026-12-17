@@ -53,3 +53,8 @@ def test_identify_root_cause_clues_surfaces_db_pool_hypothesis():
 def test_detect_http_status_500_maps_to_error():
     res = detect_level_and_component('"GET /pay HTTP/1.1" 503 128')
     assert res.level == 'ERROR'
+
+def test_detect_level_info_default():
+    res = detect_level_and_component('2026-12-17 10:00:00 INFO [worker] Ready')
+    assert res.level == 'INFO'
+    assert detect_level_and_component('[worker] Unclassified output').level == 'UNKNOWN'
