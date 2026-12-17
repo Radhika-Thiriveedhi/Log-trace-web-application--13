@@ -42,3 +42,4 @@
 - Verified `test/api-history-severity-empty` in `tests/test_api_endpoints.py`.
 - Verified `test/api-logs-missing-id-404` in `tests/test_api_endpoints.py`.
 - Verified `test/csv-cr-cell-neutralization` in `tests/test_security_hardening.py`.
+- Verified `test/error-detector-json-log-level` in `tests/test_error_detector.py`.
