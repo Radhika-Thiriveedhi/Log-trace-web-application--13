@@ -193,3 +193,17 @@ def api_history_filter():
 def api_sample_catalog():
     """Return built-in sample log metadata for UI or automation discovery."""
     return jsonify({"count": len(SAMPLE_CATALOG), "samples": SAMPLE_CATALOG})
+
+
+
+@main_bp.route("/api/compare/<int:baseline_id>/<int:target_id>")
+def api_compare_analyses(baseline_id: int, target_id: int):
+    """Compare two incident analyses over JSON cleanly."""
+    if baseline_id == target_id:
+        return jsonify({"error": "Baseline and target IDs must differ."}), 400
+    base = get_analysis(baseline_id)
+    tgt = get_analysis(target_id)
+    if not base or not tgt:
+        return jsonify({"error": "One or both analyses were not found."}), 404
+    diff = compare_analyses(base, tgt)
+    return jsonify({"baseline_id": baseline_id, "target_id": target_id, "diff": diff})
