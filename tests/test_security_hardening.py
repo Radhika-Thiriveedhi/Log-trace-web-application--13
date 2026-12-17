@@ -61,3 +61,7 @@ def test_config_auditor_flags_disabled_csrf_and_httponly():
 
     issues = audit_environment_config({'TESTING': False, 'SECRET_KEY': 'k' * 32, 'WTF_CSRF_ENABLED': False, 'SESSION_COOKIE_HTTPONLY': False})
     assert len(issues) == 2
+
+def test_is_safe_redirect_url_blocks_relative_no_slash():
+    assert is_safe_redirect_url('dashboard') is False
+    assert is_safe_redirect_url('/reports?id=1') is True
