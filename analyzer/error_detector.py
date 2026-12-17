@@ -376,3 +376,18 @@ def identify_root_cause_clues(
 def count_critical_and_error(groups: list[dict[str, Any]]) -> int:
     """Count total occurrences across CRITICAL and ERROR clusters."""
     return sum(int(g.get("count", 0)) for g in groups if g.get("level") in ("CRITICAL", "ERROR"))
+
+
+
+def compute_severity_rates(analysis: dict[str, Any]) -> dict[str, float]:
+    """Compute error and critical event percentage rates relative to total_lines."""
+    total = max(1, int(analysis.get("total_lines", 0) or 0))
+    err_cnt = int(analysis.get("error_count", 0) or 0)
+    crit_cnt = int(analysis.get("critical_count", 0) or 0)
+    warn_cnt = int(analysis.get("warning_count", 0) or 0)
+    return {
+        "total_lines": int(analysis.get("total_lines", 0) or 0),
+        "error_rate_pct": round((err_cnt / total) * 100.0, 2),
+        "critical_rate_pct": round((crit_cnt / total) * 100.0, 2),
+        "warning_rate_pct": round((warn_cnt / total) * 100.0, 2),
+    }
