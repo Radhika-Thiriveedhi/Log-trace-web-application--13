@@ -72,3 +72,9 @@ def test_parse_log_lines_handles_blank_lines():
 
     res = parse_log_lines(['', '   '])
     assert len(res['entries']) == 0
+
+def test_parse_log_lines_parses_iso_timestamp_entry():
+    from analyzer.log_parser import parse_log_lines
+
+    res = parse_log_lines(['2026-12-17T08:15:30Z ERROR [queue] Job failed'])
+    assert len(res['entries']) == 1 and res['entries'][0]['level'] == 'ERROR'
