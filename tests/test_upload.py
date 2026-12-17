@@ -143,3 +143,7 @@ def test_csv_formula_neutralization_and_compare_route(client):
 def test_unknown_sample_log_name_redirects_cleanly(client):
     res = client.post('/upload', data={'sample_name': 'does-not-exist.log'}, follow_redirects=True)
     assert res.status_code == 200 and b'Unknown sample' in res.data
+
+def test_builtin_sample_checkout_outage_analyzes(client):
+    res = client.post('/upload', data={'sample_name': 'checkout-outage.log'}, follow_redirects=True)
+    assert res.status_code == 200 and b'checkout-outage.log' in res.data
