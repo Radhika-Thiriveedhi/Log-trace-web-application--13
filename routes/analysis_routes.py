@@ -2,18 +2,11 @@
 
 from __future__ import annotations
 
-from flask import Blueprint, abort, current_app, jsonify, render_template, request
+from flask import Blueprint, current_app, jsonify, render_template, request
 
-from models.analysis_model import get_analysis, query_log_entries
+from models.analysis_model import get_analysis_or_404 as _require_analysis, query_log_entries
 
 analysis_bp = Blueprint("analysis", __name__)
-
-
-def _require_analysis(analysis_id: int) -> dict:
-    analysis = get_analysis(analysis_id)
-    if analysis is None:
-        abort(404)
-    return analysis
 
 
 @analysis_bp.route("/analysis/<int:analysis_id>")
