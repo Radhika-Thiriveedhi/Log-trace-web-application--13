@@ -160,6 +160,20 @@ def generate_incident_chart(
     return filename
 
 
+def _editorial_table_style():
+    """Return shared warm editorial ReportLab TableStyle configuration."""
+    return TableStyle(
+        [
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F1EDE6")),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 8.2),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#DDD6CA")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("PADDING", (0, 0), (-1, -1), 5),
+        ]
+    )
+
+
 def generate_pdf_report(
     analysis: dict[str, Any],
     reports_folder: str | Path,
@@ -328,18 +342,7 @@ def generate_pdf_report(
                 ]
             )
         anom_table = Table(anom_rows, colWidths=[1.35 * inch, 0.85 * inch, 5.0 * inch])
-        anom_table.setStyle(
-            TableStyle(
-                [
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F1EDE6")),
-                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                    ("FONTSIZE", (0, 0), (-1, -1), 8.2),
-                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#DDD6CA")),
-                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    ("PADDING", (0, 0), (-1, -1), 5),
-                ]
-            )
-        )
+        anom_table.setStyle(_editorial_table_style())
         story.append(anom_table)
 
     # Top repeated fault clusters
@@ -359,18 +362,7 @@ def generate_pdf_report(
                 ]
             )
         grp_table = Table(grp_rows, colWidths=[0.85 * inch, 0.65 * inch, 1.45 * inch, 4.25 * inch])
-        grp_table.setStyle(
-            TableStyle(
-                [
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F1EDE6")),
-                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                    ("FONTSIZE", (0, 0), (-1, -1), 8.2),
-                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#DDD6CA")),
-                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    ("PADDING", (0, 0), (-1, -1), 5),
-                ]
-            )
-        )
+        grp_table.setStyle(_editorial_table_style())
         story.append(grp_table)
 
     # Reconstructed timeline milestones
