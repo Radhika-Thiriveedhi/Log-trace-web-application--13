@@ -55,3 +55,9 @@ def test_config_auditor_flags_dev_secret_outside_testing():
 
     assert len(audit_environment_config({'TESTING': False, 'SECRET_KEY': 'dev'})) >= 1
     assert audit_environment_config({'TESTING': True, 'SECRET_KEY': 'dev'}) == []
+
+def test_config_auditor_flags_disabled_csrf_and_httponly():
+    from config import audit_environment_config
+
+    issues = audit_environment_config({'TESTING': False, 'SECRET_KEY': 'k' * 32, 'WTF_CSRF_ENABLED': False, 'SESSION_COOKIE_HTTPONLY': False})
+    assert len(issues) == 2
