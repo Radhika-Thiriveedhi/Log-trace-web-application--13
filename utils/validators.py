@@ -145,3 +145,11 @@ def validate_page_bounds(raw_page, default: int = 1, max_page: int = 10_000) -> 
     except (TypeError, ValueError):
         return default
     return max(1, min(max_page, num))
+
+
+
+def is_safe_sample_filename(name: str | None) -> bool:
+    """Validate that a candidate sample filename contains no path separators."""
+    if not name or not isinstance(name, str):
+        return False
+    return "/" not in name and "\\" not in name and ".." not in name and name.endswith(".log")
