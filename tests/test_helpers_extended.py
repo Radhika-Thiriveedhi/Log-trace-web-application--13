@@ -13,3 +13,13 @@ def test_formatters_handle_none_and_boundaries():
     assert format_duration(0.25) == "250 ms"
     assert format_duration(3665).startswith("1h")
     assert truncate_text("short", max_len=20) == "short"
+
+
+def test_clamp_safe_percentage_and_page_bounds():
+    assert clamp_int("999", 1, 100, 10) == 100
+    assert clamp_int("nope", 1, 100, 10) == 10
+    assert safe_percentage(1, 0) == 0.0
+    assert safe_percentage(25, 200) == 12.5
+    assert validate_page_bounds("0") == 1
+    assert validate_page_bounds("abc") == 1
+    assert validate_page_bounds("50000") == 10000
