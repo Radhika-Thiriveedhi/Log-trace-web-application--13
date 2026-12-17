@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, url_for
 
 from analyzer.incident_analyzer import compare_analyses
 from models.analysis_model import (
@@ -137,4 +137,27 @@ def compare():
         target_id=target_id,
         comparison=comparison,
         error_msg=error_msg,
+    )
+
+
+
+@main_bp.route("/health")
+def health_check():
+    """Return service health and database availability probe."""
+    total = count_analyses()
+    return jsonify({"status": "ok", "app": "LogTrace", "analyses_count": total})
+
+
+
+@main_bp.route("/api/dashboard/summary")
+def api_dashboard_summary():
+    """Return aggregate operational dashboard metrics over JSON."""
+    metrics = get_dashboard_metrics()
+    return jsonify(
+        {
+            "total_analyses": metrics.get("total_analyses", 0),
+            "critical_incidents": metrics.get("critical_incidents", 0),
+            "total_errors": metrics.get("total_errors", 0),
+            "recent_count": len(metrics.get("recent_analyses", [])),
+        }
     )
