@@ -17,3 +17,13 @@ def test_cluster_summary_and_dominance_detection():
     assert res == {"cluster_count": 2, "repeated_clusters": 1, "total_clustered_events": 10}
     assert has_dominant_error_cluster(groups, min_share=0.5) is True
     assert has_dominant_error_cluster([], min_share=0.5) is False
+
+
+
+def test_compute_severity_rates_and_elevated_threshold():
+    sample = {"total_lines": 20, "error_count": 4, "critical_count": 2, "warning_count": 1}
+    rates = compute_severity_rates(sample)
+    assert rates["error_rate_pct"] == 20.0
+    assert rates["critical_rate_pct"] == 10.0
+    assert is_elevated_failure_rate(sample, threshold_pct=25.0) is True
+    assert is_elevated_failure_rate({"total_lines": 100, "error_count": 1, "critical_count": 0}, threshold_pct=15.0) is False
