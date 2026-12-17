@@ -39,3 +39,9 @@ def test_summarize_runtime_diagnostics_reflects_uploads(app, client):
         _upload_sample(client)
         after = summarize_runtime_diagnostics(app)['analyses_count']
         assert after == before + 1
+
+def test_delete_analysis_removes_record_from_history(client):
+    aid = _upload_sample(client)
+    del_res = client.post(f'/history/{aid}/delete', follow_redirects=True)
+    assert del_res.status_code == 200
+    assert client.get(f'/analysis/{aid}').status_code == 404
