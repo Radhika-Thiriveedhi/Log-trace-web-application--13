@@ -80,6 +80,10 @@ def create_app(config_class: Type[Config] | Config = Config) -> Flask:
         response.headers.setdefault(
             "Referrer-Policy", "strict-origin-when-cross-origin"
         )
+        response.headers.setdefault(
+            "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
+        )
+        response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
         return response
 
     @app.errorhandler(404)
