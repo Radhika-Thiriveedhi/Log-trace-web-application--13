@@ -59,3 +59,8 @@ def test_serve_chart_streams_valid_png_signature(client):
     aid = _upload_sample(client)
     res = client.get(f'/reports/{aid}/chart')
     assert res.status_code == 200 and res.data.startswith(b'\x89PNG')
+
+def test_analysis_api_logs_filters_by_level_and_search(client):
+    aid = _upload_sample(client)
+    res = client.get(f'/api/analysis/{aid}/logs?level=ERROR&q=Connection')
+    assert res.status_code == 200 and res.get_json()['total'] == 3
