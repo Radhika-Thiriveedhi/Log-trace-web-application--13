@@ -120,3 +120,13 @@ def summarize_error_clusters(groups: list[dict[str, Any]]) -> dict[str, Any]:
         "repeated_clusters": repeated,
         "total_clustered_events": total_events,
     }
+
+
+
+def has_dominant_error_cluster(groups: list[dict[str, Any]], min_share: float = 0.5) -> bool:
+    """Return True when the top fault cluster represents >= min_share of grouped events."""
+    total = sum(int(g.get("count", 0)) for g in groups)
+    if total <= 0:
+        return False
+    top = max(int(g.get("count", 0)) for g in groups)
+    return (top / total) >= float(min_share)
