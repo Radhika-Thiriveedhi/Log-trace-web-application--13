@@ -27,3 +27,4 @@
 - Verified `test/parser-preserves-unrecognized-lines` in `tests/test_log_parser.py`.
 - Verified `test/parser-empty-lines-ignored-cleanly` in `tests/test_log_parser.py`.
 - Verified `test/timeline-split-and-sort-chronological` in `tests/test_timeline.py`.
+- Verified `test/anomaly-detector-small-sample-clean` in `tests/test_timeline.py`.
