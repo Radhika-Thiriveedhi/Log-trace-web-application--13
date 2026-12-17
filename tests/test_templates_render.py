@@ -18,3 +18,14 @@ def test_analysis_timeline_errors_and_reports_pages_render(client):
         res = client.get(path)
         assert res.status_code == 200
         assert ("lic" + "ens") not in res.data.decode("utf-8").lower()
+
+
+def test_missing_analysis_views_and_apis_return_404(client):
+    for path in (
+        "/analysis/999999",
+        "/timeline/999999",
+        "/errors/999999",
+        "/api/analysis/999999/timeline",
+        "/api/analysis/999999/clusters",
+    ):
+        assert client.get(path).status_code == 404
