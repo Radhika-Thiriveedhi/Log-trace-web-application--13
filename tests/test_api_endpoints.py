@@ -64,3 +64,8 @@ def test_analysis_api_logs_filters_by_level_and_search(client):
     aid = _upload_sample(client)
     res = client.get(f'/api/analysis/{aid}/logs?level=ERROR&q=Connection')
     assert res.status_code == 200 and res.get_json()['total'] == 3
+
+def test_analysis_api_summary_matches_ingested_levels(client):
+    aid = _upload_sample(client)
+    res = client.get(f'/api/analysis/{aid}/summary')
+    assert res.status_code == 200 and res.get_json()['counts']['ERROR'] == 3
