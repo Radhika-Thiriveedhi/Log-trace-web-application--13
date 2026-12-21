@@ -212,4 +212,5 @@ def api_anomaly_metrics(analysis_id: int):
     summary = summarize_anomalies(anomalies)
     summary["analysis_id"] = analysis_id
     summary["long_silence_gap"] = has_critical_silence_gap(anomalies)
+    summary["severity"] = analysis.get("incident_severity")
     return jsonify(summary)
