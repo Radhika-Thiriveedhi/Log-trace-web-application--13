@@ -12,3 +12,5 @@
 | `/api/analysis/<id>/clusters` | `GET` | Grouped repeated error/warning clusters |
 | `/api/reports/summary` | `GET` | Downloadable report overview |
 | `/api/compare/<base>/<tgt>` | `GET` | Diff comparison JSON across two analyses |
+| `/api/analysis/<id>/cluster-metrics` | `GET` | Cluster counts and dominance flag |
+| `/api/analysis/<id>/severity-rates` | `GET` | Normalized CRITICAL/ERROR/WARNING percentages |
