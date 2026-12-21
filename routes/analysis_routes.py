@@ -198,4 +198,5 @@ def api_timeline_metrics(analysis_id: int):
     res = summarize_timeline_milestones(timeline)
     res["analysis_id"] = analysis_id
     res["has_recovery"] = has_incident_recovery_marker(timeline)
+    res["bucket_count"] = len(analysis.get("severity_buckets", []))
     return jsonify(res)
