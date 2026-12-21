@@ -178,3 +178,22 @@ def detect_all_anomalies(
 def count_high_severity_anomalies(anomalies: list[dict[str, Any]]) -> int:
     """Return total HIGH severity anomalies or silence intervals detected."""
     return sum(1 for item in anomalies if str(item.get("severity", "")).upper() == "HIGH")
+
+
+
+def summarize_anomalies(anomalies: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize total anomalies, high severity count, and silence time gaps."""
+    time_gaps = [a for a in anomalies if a.get("type") == "time_gap"]
+    max_gap = max((float(a.get("duration_seconds", 0) or 0) for a in time_gaps), default=0.0)
+    return {
+        "total_anomalies": len(anomalies),
+        "high_severity": count_high_severity_anomalies(anomalies),
+        "time_gap_count": len(time_gaps),
+        "max_gap_seconds": round(max_gap, 2),
+    }
+
+
+
+def has_critical_silence_gap(anomalies: list[dict[str, Any]], min_seconds: float = 120.0) -> bool:
+    """Return True if any detected log silence interval equals or exceeds min_seconds."""
+    return summarize_anomalies(anomalies)["max_gap_seconds"] >= float(min_seconds)
