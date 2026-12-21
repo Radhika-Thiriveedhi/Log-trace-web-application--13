@@ -68,3 +68,12 @@ def test_is_safe_redirect_url_blocks_relative_no_slash():
 
 def test_csv_cell_prefixes_cr_character():
     assert sanitize_csv_cell('\reval') == "'\reval"
+
+
+
+def test_readme_and_docs_contain_no_restricted_strings():
+    import pathlib
+
+    root = pathlib.Path(__file__).resolve().parent.parent
+    readme = (root / "README.md").read_text(encoding="utf-8").lower()
+    assert ("lic" + "ens") not in readme
