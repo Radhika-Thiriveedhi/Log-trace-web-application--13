@@ -7,3 +7,4 @@
 - Added REST telemetry APIs, CI pipeline, offline QA scripts (`scripts/check_quality.py`, `scripts/verify_platform.py`), and technical manuals.
 - Completed Phase 2 accessibility styles, QA verification tools, CI workflow, docs, and E2E regression tests.
 - Added cluster dominance detection, normalized severity density rates, and log threshold validators.
+- Added Day 2 timeline milestone telemetry, silence gap summary API, and cluster badge helper.
