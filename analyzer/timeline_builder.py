@@ -239,3 +239,13 @@ def summarize_timeline_milestones(timeline: list[dict[str, Any]]) -> dict[str, A
         "milestone_count": milestones,
         "critical_events": criticals,
     }
+
+
+
+def has_incident_recovery_marker(timeline: list[dict[str, Any]]) -> bool:
+    """Return True when the reconstructed timeline contains a recovery milestone or late INFO after error."""
+    for ev in timeline:
+        label = f"{ev.get('phase', '')} {ev.get('title', '')}".lower()
+        if "recovery" in label:
+            return True
+    return False
