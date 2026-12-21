@@ -46,3 +46,20 @@ def test_timeline_and_anomaly_metrics_apis_succeed(client):
 def test_day2_telemetry_apis_return_404_for_missing_analysis(client):
     assert client.get("/api/analysis/999999/timeline-metrics").status_code == 404
     assert client.get("/api/analysis/999999/anomaly-metrics").status_code == 404
+
+
+
+def test_empty_anomalies_and_negative_badge_count():
+    assert summarize_anomalies([]) == {
+        "total_anomalies": 0,
+        "high_severity": 0,
+        "time_gap_count": 0,
+        "max_gap_seconds": 0.0,
+    }
+    assert format_cluster_count_label(-4) == "0 clusters"
+    assert format_cluster_count_label(3) == "3 clusters"
+
+
+
+def test_has_critical_silence_gap_false_below_threshold():
+    assert has_critical_silence_gap([{"type": "time_gap", "duration_seconds": 30}], min_seconds=120.0) is False
