@@ -8,3 +8,4 @@ Tracks incident timeline milestones, recovery detection signals, and maximum sil
 
 ## Formatting Utilities
 - `format_cluster_count_label(count)` clamps invalid inputs to `0 clusters` safely.
+- Empty timeline and anomaly arrays safely return zeroed dictionaries.
