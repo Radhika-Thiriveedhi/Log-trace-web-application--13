@@ -227,3 +227,15 @@ def build_incident_timeline(
         return must_keep[: max_events - 1] + [timeline[-1]]
 
     return timeline
+
+
+
+def summarize_timeline_milestones(timeline: list[dict[str, Any]]) -> dict[str, Any]:
+    """Count total timeline events, synthetic milestone markers, and critical moments."""
+    milestones = sum(1 for e in timeline if e.get("kind") == "MILESTONE")
+    criticals = sum(1 for e in timeline if e.get("level") == "CRITICAL")
+    return {
+        "total_events": len(timeline),
+        "milestone_count": milestones,
+        "critical_events": criticals,
+    }
