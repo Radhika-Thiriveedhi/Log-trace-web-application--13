@@ -40,3 +40,9 @@ def test_timeline_and_anomaly_metrics_apis_succeed(client):
     assert t_res.status_code == 200 and t_res.get_json()["total_events"] >= 1
     a_res = client.get(f"/api/analysis/{aid}/anomaly-metrics")
     assert a_res.status_code == 200 and a_res.get_json()["time_gap_count"] >= 1
+
+
+
+def test_day2_telemetry_apis_return_404_for_missing_analysis(client):
+    assert client.get("/api/analysis/999999/timeline-metrics").status_code == 404
+    assert client.get("/api/analysis/999999/anomaly-metrics").status_code == 404
