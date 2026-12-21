@@ -191,3 +191,9 @@ def summarize_anomalies(anomalies: list[dict[str, Any]]) -> dict[str, Any]:
         "time_gap_count": len(time_gaps),
         "max_gap_seconds": round(max_gap, 2),
     }
+
+
+
+def has_critical_silence_gap(anomalies: list[dict[str, Any]], min_seconds: float = 120.0) -> bool:
+    """Return True if any detected log silence interval equals or exceeds min_seconds."""
+    return summarize_anomalies(anomalies)["max_gap_seconds"] >= float(min_seconds)
