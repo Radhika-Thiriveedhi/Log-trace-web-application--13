@@ -88,7 +88,7 @@ def safe_percentage(part: float, total: float) -> float:
 
 
 def format_cluster_count_label(count: Any) -> str:
-    """Format singular/plural fault cluster labels safely for clamped counts."""
+    """Format singular/plural fault cluster count badges cleanly on any input."""
     try:
         val = max(0, int(count or 0))
     except (TypeError, ValueError):
