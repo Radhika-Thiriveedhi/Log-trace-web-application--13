@@ -6,6 +6,7 @@ from flask import Blueprint, current_app, jsonify, render_template, request
 
 from analyzer.error_detector import compute_severity_rates, is_elevated_failure_rate
 from analyzer.event_grouper import has_dominant_error_cluster, summarize_error_clusters
+from analyzer.timeline_builder import has_incident_recovery_marker, summarize_timeline_milestones
 from models.analysis_model import get_analysis_or_404 as _require_analysis, query_log_entries
 
 analysis_bp = Blueprint("analysis", __name__)
@@ -186,3 +187,15 @@ def api_severity_rates(analysis_id: int):
     rates["elevated_failure"] = is_elevated_failure_rate(analysis)
     rates["filename"] = analysis.get("original_filename")
     return jsonify(rates)
+
+
+
+@analysis_bp.route("/api/analysis/<int:analysis_id>/timeline-metrics")
+def api_timeline_metrics(analysis_id: int):
+    """Return timeline milestone counts and recovery detection over JSON."""
+    analysis = _require_analysis(analysis_id)
+    timeline = analysis.get("timeline", [])
+    res = summarize_timeline_milestones(timeline)
+    res["analysis_id"] = analysis_id
+    res["has_recovery"] = has_incident_recovery_marker(timeline)
+    return jsonify(res)
