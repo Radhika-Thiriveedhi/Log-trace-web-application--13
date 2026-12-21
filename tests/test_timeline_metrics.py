@@ -18,3 +18,16 @@ def test_timeline_milestone_and_recovery_helpers():
     assert res == {"total_events": 3, "milestone_count": 2, "critical_events": 1}
     assert has_incident_recovery_marker(tl) is True
     assert has_incident_recovery_marker([]) is False
+
+
+
+def test_anomaly_summary_silence_gap_and_cluster_badge():
+    anoms = [
+        {"type": "time_gap", "severity": "HIGH", "duration_seconds": 150.5},
+        {"type": "error_flood", "severity": "MEDIUM"},
+    ]
+    res = summarize_anomalies(anoms)
+    assert res == {"total_anomalies": 2, "high_severity": 1, "time_gap_count": 1, "max_gap_seconds": 150.5}
+    assert has_critical_silence_gap(anoms, min_seconds=120.0) is True
+    assert format_cluster_count_label(1) == "1 cluster"
+    assert format_cluster_count_label("bad") == "0 clusters"
