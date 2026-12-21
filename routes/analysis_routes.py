@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from flask import Blueprint, current_app, jsonify, render_template, request
 
+from analyzer.anomaly_detector import has_critical_silence_gap, summarize_anomalies
 from analyzer.error_detector import compute_severity_rates, is_elevated_failure_rate
 from analyzer.event_grouper import has_dominant_error_cluster, summarize_error_clusters
 from analyzer.timeline_builder import has_incident_recovery_marker, summarize_timeline_milestones
@@ -200,3 +201,15 @@ def api_timeline_metrics(analysis_id: int):
     res["has_recovery"] = has_incident_recovery_marker(timeline)
     res["bucket_count"] = len(analysis.get("severity_buckets", []))
     return jsonify(res)
+
+
+
+@analysis_bp.route("/api/analysis/<int:analysis_id>/anomaly-metrics")
+def api_anomaly_metrics(analysis_id: int):
+    """Return anomaly gap maxima and severity totals over JSON."""
+    analysis = _require_analysis(analysis_id)
+    anomalies = analysis.get("anomalies", [])
+    summary = summarize_anomalies(anomalies)
+    summary["analysis_id"] = analysis_id
+    summary["long_silence_gap"] = has_critical_silence_gap(anomalies)
+    return jsonify(summary)
