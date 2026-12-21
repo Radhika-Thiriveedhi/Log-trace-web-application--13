@@ -31,3 +31,12 @@ def test_anomaly_summary_silence_gap_and_cluster_badge():
     assert has_critical_silence_gap(anoms, min_seconds=120.0) is True
     assert format_cluster_count_label(1) == "1 cluster"
     assert format_cluster_count_label("bad") == "0 clusters"
+
+
+
+def test_timeline_and_anomaly_metrics_apis_succeed(client):
+    aid = _upload_sample(client)
+    t_res = client.get(f"/api/analysis/{aid}/timeline-metrics")
+    assert t_res.status_code == 200 and t_res.get_json()["total_events"] >= 1
+    a_res = client.get(f"/api/analysis/{aid}/anomaly-metrics")
+    assert a_res.status_code == 200 and a_res.get_json()["time_gap_count"] >= 1
