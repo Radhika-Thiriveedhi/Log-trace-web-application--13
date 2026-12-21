@@ -84,3 +84,13 @@ def safe_percentage(part: float, total: float) -> float:
         return 0.0
     ratio = (float(part) / float(total)) * 100.0
     return round(max(0.0, min(100.0, ratio)), 2)
+
+
+
+def format_cluster_count_label(count: Any) -> str:
+    """Format singular/plural fault cluster count badges cleanly on any input."""
+    try:
+        val = max(0, int(count or 0))
+    except (TypeError, ValueError):
+        val = 0
+    return f"{val} cluster" if val == 1 else f"{val} clusters"
