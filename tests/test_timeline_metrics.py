@@ -63,3 +63,12 @@ def test_empty_anomalies_and_negative_badge_count():
 
 def test_has_critical_silence_gap_false_below_threshold():
     assert has_critical_silence_gap([{"type": "time_gap", "duration_seconds": 30}], min_seconds=120.0) is False
+
+
+
+def test_timeline_summary_zero_on_empty_input():
+    assert summarize_timeline_milestones([]) == {
+        "total_events": 0,
+        "milestone_count": 0,
+        "critical_events": 0,
+    }
