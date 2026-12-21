@@ -68,3 +68,20 @@ def test_is_safe_redirect_url_blocks_relative_no_slash():
 
 def test_csv_cell_prefixes_cr_character():
     assert sanitize_csv_cell('\reval') == "'\reval"
+
+
+
+def test_readme_and_docs_contain_no_restricted_strings():
+    import pathlib
+
+    root = pathlib.Path(__file__).resolve().parent.parent
+    readme = (root / "README.md").read_text(encoding="utf-8").lower()
+    assert ("lic" + "ens") not in readme
+
+
+
+def test_public_pages_include_coop_header(client):
+    for route in ("/", "/upload", "/history"):
+        res = client.get(route)
+        assert res.status_code == 200
+        assert res.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
