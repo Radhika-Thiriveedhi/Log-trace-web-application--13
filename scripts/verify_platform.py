@@ -28,6 +28,7 @@ def run_smoke_verification() -> dict:
         with app.app_context():
             client = app.test_client()
             assert client.get("/health").status_code == 200
+            assert client.get("/api/dashboard/summary").status_code == 200
             up = client.post("/upload", data={"sample_name": "checkout-outage.log"}, follow_redirects=True)
             assert up.status_code == 200
             diag = summarize_runtime_diagnostics(app)
