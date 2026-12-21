@@ -8,3 +8,4 @@
 - Completed Phase 2 accessibility styles, QA verification tools, CI workflow, docs, and E2E regression tests.
 - Added cluster dominance detection, normalized severity density rates, and log threshold validators.
 - Added Day 2 timeline milestone telemetry, silence gap summary API, and cluster badge helper.
+- Finalized Day 2 release hardening, API documentation sync, deployment guide, and full pytest sweep.
