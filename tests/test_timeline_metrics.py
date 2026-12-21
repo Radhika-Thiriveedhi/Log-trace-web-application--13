@@ -58,3 +58,8 @@ def test_empty_anomalies_and_negative_badge_count():
     }
     assert format_cluster_count_label(-4) == "0 clusters"
     assert format_cluster_count_label(3) == "3 clusters"
+
+
+
+def test_has_critical_silence_gap_false_below_threshold():
+    assert has_critical_silence_gap([{"type": "time_gap", "duration_seconds": 30}], min_seconds=120.0) is False
